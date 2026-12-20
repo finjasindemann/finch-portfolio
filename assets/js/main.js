@@ -9,7 +9,7 @@
     tempo: 1,            // Grundgeschwindigkeit der Collage (0 = steht still)
     muster: 7,           // andere Zahl = andere zufällige Anordnung
     kachelnProProjekt: 2,// wie oft jedes Projekt in der Collage auftaucht
-    maxVideos: 6         // so viele Loops laufen höchstens gleichzeitig
+    maxVideos: 8         // so viele Loops laufen höchstens gleichzeitig
   };
 
   const SEITE = window.FINCH_SEITE || {};
@@ -82,7 +82,7 @@
       const v = document.createElement("video");
       v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-      v.preload = "none";
+      v.preload = "auto";
       v.poster = mediaPfad(p, "poster.jpg");
       v.src = mediaPfad(p, "loop.mp4");
       v.setAttribute("aria-hidden", "true");
@@ -120,7 +120,7 @@
   // ---------- Bewegung ----------
   let vw = window.innerWidth, vh = window.innerHeight;
   let pad = 0, TW = 0, TH = 0;
-  let offset = 0, tempo = 0, hover = false, zuletzt = 0, bild = 0;
+  let offset = 0, tempo = 0, hover = false, zuletzt = 0, bild = 0, dtGlatt = 1 / 60;
   const offen = () => !$("projekt").hidden || !$("ueber").hidden;
   const mod = (n, m) => ((n % m) + m) % m;
 
@@ -140,15 +140,16 @@
     for (const k of kacheln) {
       k.x = mod(k.fx * TW + offset * k.sp * 0.82, TW) - pad;
       k.y = mod(k.fy * TH + offset * k.sp * 0.57, TH) - pad;
-      k.el.style.transform = "translate3d(" + k.x.toFixed(1) + "px," + k.y.toFixed(1) + "px,0)";
+      k.el.style.transform = "translate3d(" + k.x.toFixed(2) + "px," + k.y.toFixed(2) + "px,0)";
     }
   }
 
   // nur die sichtbaren Loops nahe der Mitte abspielen – spart Rechenleistung
   function videosSteuern() {
     const pausiert = offen() || document.hidden;
+    const rand = 250; // Loops schon kurz vor dem Bildrand starten, damit das Anlaufen nicht im Bild ruckelt
     const liste = kacheln.map((k) => {
-      const sichtbar = !pausiert && k.x < vw && k.x + k.w > 0 && k.y < vh && k.y + k.h > 0;
+      const sichtbar = !pausiert && k.x < vw + rand && k.x + k.w > -rand && k.y < vh + rand && k.y + k.h > -rand;
       const dx = k.x + k.w / 2 - vw / 2, dy = k.y + k.h / 2 - vh / 2;
       return { k, sichtbar, d: dx * dx + dy * dy };
     }).sort((a, b) => a.d - b.d);
@@ -157,14 +158,16 @@
       const an = e.sichtbar && n < EINSTELLUNGEN.maxVideos;
       if (an) n++;
       const v = e.k.video;
-      if (an && v.paused) { v.preload = "auto"; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      if (an && v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
       else if (!an && !v.paused) v.pause();
     }
   }
 
   function schritt(t) {
-    const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0.016;
+    const roh = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 1 / 60;
     zuletzt = t;
+    dtGlatt += (roh - dtGlatt) * 0.12;   // gleicht unregelmäßige Bildwechsel aus → ruhigere Bewegung
+    const dt = dtGlatt;
     const ziel = offen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0 : EINSTELLUNGEN.tempo) * 55;
     tempo += (ziel - tempo) * Math.min(1, dt * 1.8);
     if (Math.abs(tempo) > 0.05) { offset += tempo * dt; platzieren(); }
