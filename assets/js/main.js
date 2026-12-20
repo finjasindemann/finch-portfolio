@@ -187,13 +187,25 @@
     touchY = y;
   }, { passive: true });
   window.addEventListener("touchend", () => { touchY = null; }, { passive: true });
-  window.addEventListener("resize", groessen);
+  window.addEventListener("resize", () => { groessen(); if (!$("projekt").hidden) videoGroesse(); });
   document.addEventListener("visibilitychange", videosSteuern);
 
   // ---------- Projektansicht ----------
   const video = $("video");
   const spulen = $("spulen");
-  let aktuell = -1, tonAn = false, vonHandPausiert = false, letzterFokus = null;
+  let aktuell = -1, tonAn = false, vonHandPausiert = false, letzterFokus = null, aktuellesFormat = 16 / 9;
+
+  // Videogröße fest in Pixeln ausrechnen: so groß wie möglich, ohne Beschnitt,
+  // unten links ausgerichtet. (Verhindert, dass das Video beim Wechseln kurz klein erscheint.)
+  function videoGroesse() {
+    const flaeche = $("video-flaeche"), box = $("video-box");
+    const W = flaeche.clientWidth, H = flaeche.clientHeight;
+    if (!W || !H) return;
+    let w = W, h = W / aktuellesFormat;
+    if (h > H) { h = H; w = H * aktuellesFormat; }
+    box.style.width = Math.floor(w) + "px";
+    box.style.height = Math.floor(h) + "px";
+  }
 
   const listeEl = $("liste");
   PROJEKTE.forEach((p, i) => {
@@ -247,10 +259,8 @@
         raster.appendChild(img);
       }
     } else {
-      const r = verhaeltnis(p.format);
-      const box = $("video-box");
-      box.style.aspectRatio = String(r);
-      box.style.width = "min(100cqw, calc(100cqh * " + r + "))";
+      aktuellesFormat = verhaeltnis(p.format);
+      videoGroesse();
       vonHandPausiert = false;
       video.poster = mediaPfad(p, "poster.jpg");
       video.src = mediaPfad(p, "video.mp4");
@@ -265,6 +275,7 @@
     hover = false;
     $("projekt").hidden = false;
     projektZeigen(i);
+    requestAnimationFrame(videoGroesse);
     videosSteuern();
     $("projekt").querySelector("[data-schliessen]").focus();
   }
