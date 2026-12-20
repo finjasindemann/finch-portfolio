@@ -8,7 +8,7 @@ Reines HTML, CSS und JavaScript, ohne Framework, ohne Build-Schritt und ohne ext
 ```
 finch-portfolio/
 ├── index.html            Startseite (Collage + Projektansicht + Über/Kontakt)
-├── impressum.html        Impressum (Vorlage – Adresse eintragen!)
+├── impressum.html        Impressum
 ├── datenschutz.html      Datenschutzerklärung (Vorlage – Hosting-Anbieter eintragen)
 ├── content/
 │   └── inhalt.js         ← ALLE TEXTE: Projekte, Reihenfolge, Über-Text, E-Mail
@@ -94,5 +94,4 @@ Dann im Browser `http://localhost:8000` öffnen. (Benötigt Node.js. `python3 -m
 
 ## Noch offen
 
-- [ ] Impressum: Anschrift eintragen (`impressum.html`)
 - [ ] Datenschutz: Hosting-Anbieter eintragen (`datenschutz.html`)
