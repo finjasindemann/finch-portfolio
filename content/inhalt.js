@@ -73,7 +73,7 @@ window.FINCH_PROJEKTE = [
     ordner: "06-sapadore",
     titel: "SAPADORE",
     art: "",
-    jahr: "",
+    jahr: "2025",
     format: "16:9",
     text:
       "Dieser Film entstand während meiner Zeit in Lissabon und stellt meinen Weg nach Hause dar."
@@ -82,7 +82,7 @@ window.FINCH_PROJEKTE = [
     ordner: "07-u-bahn",
     titel: "U-Bahn",
     art: "",
-    jahr: "",
+    jahr: "2024",
     format: "9:16",
     text:
       "Ein Film, der nach einem wilden Traum entstanden ist, in dem mein Hauseingang eine Hauptrolle spielte. Dafür habe ich eigenes Film- und Fotomaterial mit Stock Footage kombiniert."
