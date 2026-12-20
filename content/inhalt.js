@@ -72,7 +72,7 @@ window.FINCH_PROJEKTE = [
   {
     ordner: "06-sapadore",
     titel: "SAPADORE",
-    art: "",
+    art: "Film",
     jahr: "2025",
     format: "16:9",
     text:
@@ -81,7 +81,7 @@ window.FINCH_PROJEKTE = [
   {
     ordner: "07-u-bahn",
     titel: "U-Bahn",
-    art: "",
+    art: "Film",
     jahr: "2024",
     format: "9:16",
     text:

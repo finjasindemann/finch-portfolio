@@ -96,4 +96,3 @@ Dann im Browser `http://localhost:8000` öffnen. (Benötigt Node.js. `python3 -m
 
 - [ ] Impressum: Anschrift eintragen (`impressum.html`)
 - [ ] Datenschutz: Hosting-Anbieter eintragen (`datenschutz.html`)
-- [ ] SAPADORE und U-Bahn: `art` in `content/inhalt.js`
