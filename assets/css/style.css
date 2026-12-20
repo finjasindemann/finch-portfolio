@@ -1,0 +1,201 @@
+/* finch. – Gestaltung
+   Farben und Schrift kannst du hier oben in den Variablen ändern. */
+
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/inter-tight-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --hintergrund: #EEECE8;
+  --schrift: #111110;
+  --akzent: #E9A6B6;
+  --linie: rgba(17, 17, 16, 0.16);
+  --platzhalter: #DCD9D3;
+  --rand: 3.5vw;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  overflow: hidden;
+  background: var(--hintergrund);
+  color: var(--schrift);
+  font-family: "Inter Tight", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.akzent { color: var(--akzent); }
+.leise { opacity: 0.6; }
+
+.link-btn {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; cursor: pointer; min-height: 24px;
+}
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Kopfzeile */
+.kopf {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 18px 2vw; color: #fff; mix-blend-mode: difference; font-size: 14px; font-weight: 500;
+}
+.kopf-nav { display: flex; flex-wrap: wrap; gap: 22px; align-items: baseline; }
+.logo { font-weight: 700; }
+
+/* Collage */
+.feld { position: fixed; inset: 0; z-index: 1; }
+.kachel { position: absolute; left: 0; top: 0; will-change: transform; }
+.kachel-btn {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  display: block; width: 100%; text-align: left; color: inherit; font: inherit;
+}
+.kachel-medium {
+  position: relative; overflow: hidden; background: var(--platzhalter);
+  transition: transform 0.5s cubic-bezier(.2, .7, .2, 1);
+}
+.kachel-btn:hover .kachel-medium, .kachel-btn:focus-visible .kachel-medium { transform: scale(1.04); }
+.kachel-medium img, .kachel-medium video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.kachel-titel {
+  position: absolute; left: 10px; right: 10px; bottom: 9px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.02em; color: #fff;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kachel-meta {
+  display: block; padding-top: 8px; font-size: 12px; font-weight: 500;
+  opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s;
+}
+.kachel-btn:hover .kachel-meta, .kachel-btn:focus-visible .kachel-meta { opacity: 1; transform: none; }
+
+/* Wortmarke unten links */
+.wortmarke {
+  position: fixed; left: 1.6vw; bottom: 1.2vw; z-index: 40;
+  pointer-events: none; color: #fff; mix-blend-mode: difference;
+}
+.wortmarke-zeile { display: flex; gap: 24px; font-size: 14px; font-weight: 500; margin: 0 0 2.4vw 0.6vw; }
+.wortmarke-name { font-size: 23vw; line-height: 0.76; font-weight: 700; letter-spacing: -0.055em; }
+.wortmarke-name .f { margin-right: 0.06em; }
+
+/* Ebenen (Projekt, Über) */
+.ebene[hidden] { display: none; }
+.ebene {
+  position: fixed; inset: 0; z-index: 80; overflow-y: auto; touch-action: auto;
+  background: var(--hintergrund);
+}
+
+/* Projektansicht */
+.projekt { display: flex; flex-direction: column; }
+.projekt-kopf {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px var(--rand); font-size: 13px; font-weight: 500;
+}
+.projekt-raster {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 62fr) minmax(280px, 34fr);
+  column-gap: var(--rand); padding: 0 var(--rand) var(--rand);
+}
+.medien { position: relative; height: calc(100vh - 56px - var(--rand)); min-height: 380px; }
+.video-flaeche {
+  position: absolute; inset: 0; container-type: size;
+  display: flex; align-items: flex-end; justify-content: flex-start;
+}
+.video-flaeche[hidden] { display: none; }
+.video-box { position: relative; overflow: hidden; background: var(--platzhalter); }
+.video-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.steuerung {
+  position: absolute; left: 0; right: 0; bottom: 16px; padding: 6px 12px;
+  display: flex; gap: 16px; align-items: center;
+  font-size: 12px; font-weight: 500; color: #fff; mix-blend-mode: difference;
+  opacity: 0; transition: opacity .25s;
+}
+.video-box:hover .steuerung, .video-box:focus-within .steuerung { opacity: 1; }
+.zeit { margin-left: auto; }
+
+/* Spul-Leiste */
+.spulen {
+  --fortschritt: 0%;
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 18px; margin: 0; padding: 0;
+  background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+  mix-blend-mode: difference; z-index: 3;
+}
+.spulen::-webkit-slider-runnable-track {
+  height: 2px; background: linear-gradient(to right, #fff var(--fortschritt), rgba(255,255,255,.35) var(--fortschritt));
+}
+.spulen::-moz-range-track {
+  height: 2px; background: linear-gradient(to right, #fff var(--fortschritt), rgba(255,255,255,.35) var(--fortschritt));
+}
+.spulen::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff;
+  margin-top: -5px; border: 0; opacity: 0; transition: opacity .2s;
+}
+.spulen::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 0; opacity: 0; transition: opacity .2s; }
+.video-box:hover .spulen::-webkit-slider-thumb, .spulen:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.video-box:hover .spulen::-moz-range-thumb, .spulen:focus-visible::-moz-range-thumb { opacity: 1; }
+
+/* Foto-Projekte (mehrere Bilder) */
+.foto-raster {
+  position: absolute; inset: 0; overflow-y: auto;
+  display: flex; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; gap: 1.5vw;
+}
+.foto-raster[hidden] { display: none; }
+.foto-raster img { height: clamp(160px, 30vh, 340px); width: auto; display: block; }
+
+/* Infospalte */
+.info { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-width: 0; }
+.liste { display: flex; flex-direction: column; }
+.liste-kopf { font-size: 12px; font-weight: 500; opacity: 0.6; padding-bottom: 6px; border-bottom: 1px solid var(--linie); }
+.liste-eintrag {
+  appearance: none; background: none; border: 0; border-bottom: 1px solid var(--linie); margin: 0;
+  font: inherit; color: inherit; cursor: pointer; width: 100%; min-height: 36px; padding: 7px 0;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
+  text-align: left; font-size: 13px; font-weight: 500;
+}
+.liste-eintrag:hover .liste-titel { text-decoration: underline; text-underline-offset: 3px; }
+.liste-eintrag[aria-current="true"] .liste-titel { font-weight: 700; }
+.liste-eintrag[aria-current="true"] .liste-nr { color: var(--akzent); }
+.liste-art { opacity: 0.6; }
+.blaettern { display: flex; justify-content: space-between; padding-top: 12px; font-size: 13px; font-weight: 500; }
+.beschreibung { display: flex; flex-direction: column; gap: 14px; max-width: 470px; }
+.p-titel { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.p-meta { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; opacity: 0.6; }
+.p-text { margin: 0; font-size: 16px; line-height: 1.38; white-space: pre-line; }
+
+/* Über & Kontakt */
+.ueber { padding: 72px 2vw 40px; display: flex; flex-direction: column; gap: 56px; background: rgba(238, 236, 232, 0.96); }
+.ueber-kopf { position: absolute; top: 18px; right: 2vw; font-size: 14px; font-weight: 500; }
+.ueber-block { display: flex; flex-wrap: wrap; gap: 24px 4vw; }
+.ueber-block h2 { margin: 0; flex: 1 1 200px; font-size: 14px; font-weight: 500; }
+.ueber-text {
+  margin: 0; flex: 999 1 520px; max-width: 980px;
+  font-size: clamp(26px, 3.4vw, 52px); line-height: 1.08; font-weight: 500; letter-spacing: -0.03em;
+}
+.ueber-block.klein { font-size: 14px; font-weight: 500; }
+.kontakt { flex: 999 1 520px; display: flex; flex-wrap: wrap; gap: 16px 48px; }
+
+.noscript { position: fixed; inset: auto 2vw 2vw; z-index: 99; font-size: 14px; }
+
+/* Handy */
+@media (max-width: 800px) {
+  .projekt-raster { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .medien { height: 62vh; }
+  .steuerung { opacity: 1; }
+  .kachel-meta { display: none; }
+  .kopf-mail { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kachel-medium, .kachel-meta { transition: none; }
+}
+
+/* Unterseiten (Impressum, Datenschutz) */
+body.unterseite { overflow: auto; touch-action: auto; padding: 72px var(--rand) 64px; }
+.unterseite main { max-width: 720px; }
+.unterseite h1 { font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; margin: 0 0 32px; }
+.unterseite h2 { font-size: 15px; margin: 32px 0 8px; }
+.unterseite p { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
+.unterseite .zurueck { position: fixed; top: 18px; left: var(--rand); font-size: 14px; font-weight: 500; }

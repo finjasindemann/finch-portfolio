@@ -1,0 +1,318 @@
+/* finch. – Verhalten der Seite (reines JavaScript, ohne Framework)
+   Die Einstellungen unten kannst du anpassen. Inhalte stehen in content/inhalt.js. */
+
+(function () {
+  "use strict";
+
+  // ---------- Einstellungen ----------
+  const EINSTELLUNGEN = {
+    tempo: 1,            // Grundgeschwindigkeit der Collage (0 = steht still)
+    muster: 7,           // andere Zahl = andere zufällige Anordnung
+    kachelnProProjekt: 2,// wie oft jedes Projekt in der Collage auftaucht
+    maxVideos: 6         // so viele Loops laufen höchstens gleichzeitig
+  };
+
+  const SEITE = window.FINCH_SEITE || {};
+  const PROJEKTE = (window.FINCH_PROJEKTE || []).filter((p) => p && p.ordner);
+  const mediaPfad = (p, datei) => "media/projekte/" + encodeURIComponent(p.ordner) + "/" + datei;
+  const zwei = (n) => (n < 10 ? "0" : "") + n;
+  const verhaeltnis = (f) => {
+    const t = String(f || "16:9").split(":").map(Number);
+    return t[0] > 0 && t[1] > 0 ? t[0] / t[1] : 16 / 9;
+  };
+  const meta = (p) => [p.art, p.jahr].filter(Boolean).join(" · ");
+  const reduziert = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Texte einsetzen ----------
+  const $ = (id) => document.getElementById(id);
+  $("zeile").textContent = SEITE.zeile || "";
+  $("stadt").textContent = SEITE.stadt || "";
+  $("ueber-text").textContent = SEITE.ueber || "";
+  $("jahr").textContent = SEITE.jahr || String(new Date().getFullYear());
+  if (SEITE.email) {
+    for (const a of [$("kopf-mail"), $("kontakt-mail")]) {
+      a.href = "mailto:" + SEITE.email;
+      a.textContent = SEITE.email;
+    }
+  }
+  $("p-gesamt").textContent = zwei(PROJEKTE.length);
+
+  // ---------- Zufall mit festem Startwert (gleiche Anordnung bei jedem Besuch) ----------
+  function zufall(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- Collage aufbauen ----------
+  const feld = $("feld");
+  const kacheln = [];
+  (function aufbauen() {
+    const rnd = zufall(EINSTELLUNGEN.muster);
+    const pool = [];
+    for (let r = 0; r < EINSTELLUNGEN.kachelnProProjekt; r++) PROJEKTE.forEach((_, i) => pool.push(i));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const cols = Math.max(1, Math.ceil(pool.length / 2)), rows = 2;
+
+    pool.forEach((pi, k) => {
+      const p = PROJEKTE[pi];
+      const r = verhaeltnis(p.format);
+      const c = k % cols, rw = Math.floor(k / cols);
+      const gross = k % 7 === 0;
+      const flaeche = gross ? 0.034 + rnd() * 0.02 : 0.007 + Math.pow(rnd(), 1.7) * 0.028;
+      const wf = Math.min(Math.sqrt(flaeche * r), 0.27);
+
+      const el = document.createElement("div");
+      el.className = "kachel";
+      el.style.zIndex = String(1 + Math.round((1 - wf / 0.27) * 20 + rnd() * 10));
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "kachel-btn";
+      btn.setAttribute("aria-label", "Projekt " + zwei(pi + 1) + " öffnen: " + p.titel);
+
+      const medium = document.createElement("div");
+      medium.className = "kachel-medium";
+      medium.style.aspectRatio = String(r);
+
+      const v = document.createElement("video");
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.preload = "none";
+      v.poster = mediaPfad(p, "poster.jpg");
+      v.src = mediaPfad(p, "loop.mp4");
+      v.setAttribute("aria-hidden", "true");
+      medium.appendChild(v);
+
+      const titel = document.createElement("span");
+      titel.className = "kachel-titel";
+      titel.textContent = zwei(pi + 1) + "  " + p.titel;
+      medium.appendChild(titel);
+
+      const m = document.createElement("span");
+      m.className = "kachel-meta";
+      m.textContent = meta(p);
+
+      btn.append(medium, m);
+      el.appendChild(btn);
+      feld.appendChild(el);
+
+      btn.addEventListener("click", () => projektOeffnen(pi));
+      btn.addEventListener("mouseenter", () => { hover = true; });
+      btn.addEventListener("mouseleave", () => { hover = false; });
+      btn.addEventListener("focus", () => { hover = true; });
+      btn.addEventListener("blur", () => { hover = false; });
+
+      kacheln.push({
+        el, video: v, wf,
+        fx: (c + 0.1 + rnd() * 0.8) / cols,
+        fy: (((rw + 0.1 + rnd() * 0.8 + (c % 2) * 0.5) / rows) % 1),
+        sp: 0.75 + wf * 2.2 + rnd() * 0.15,
+        x: 0, y: 0, w: 0, h: 0
+      });
+    });
+  })();
+
+  // ---------- Bewegung ----------
+  let vw = window.innerWidth, vh = window.innerHeight;
+  let pad = 0, TW = 0, TH = 0;
+  let offset = 0, tempo = 0, hover = false, zuletzt = 0, bild = 0;
+  const offen = () => !$("projekt").hidden || !$("ueber").hidden;
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  function groessen() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    pad = Math.max(vw * 0.26, 260);
+    TW = vw + pad * 2; TH = vh + pad * 2;
+    for (const k of kacheln) {
+      k.w = Math.max(k.wf * vw, 90);
+      k.el.style.width = k.w.toFixed(0) + "px";
+      k.h = k.el.offsetHeight;
+    }
+    platzieren();
+  }
+
+  function platzieren() {
+    for (const k of kacheln) {
+      k.x = mod(k.fx * TW + offset * k.sp * 0.82, TW) - pad;
+      k.y = mod(k.fy * TH + offset * k.sp * 0.57, TH) - pad;
+      k.el.style.transform = "translate3d(" + k.x.toFixed(1) + "px," + k.y.toFixed(1) + "px,0)";
+    }
+  }
+
+  // nur die sichtbaren Loops nahe der Mitte abspielen – spart Rechenleistung
+  function videosSteuern() {
+    const pausiert = offen() || document.hidden;
+    const liste = kacheln.map((k) => {
+      const sichtbar = !pausiert && k.x < vw && k.x + k.w > 0 && k.y < vh && k.y + k.h > 0;
+      const dx = k.x + k.w / 2 - vw / 2, dy = k.y + k.h / 2 - vh / 2;
+      return { k, sichtbar, d: dx * dx + dy * dy };
+    }).sort((a, b) => a.d - b.d);
+    let n = 0;
+    for (const e of liste) {
+      const an = e.sichtbar && n < EINSTELLUNGEN.maxVideos;
+      if (an) n++;
+      const v = e.k.video;
+      if (an && v.paused) { v.preload = "auto"; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (!an && !v.paused) v.pause();
+    }
+  }
+
+  function schritt(t) {
+    const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0.016;
+    zuletzt = t;
+    const ziel = offen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0 : EINSTELLUNGEN.tempo) * 55;
+    tempo += (ziel - tempo) * Math.min(1, dt * 1.8);
+    if (Math.abs(tempo) > 0.05) { offset += tempo * dt; platzieren(); }
+    if (++bild % 12 === 0) videosSteuern();
+    requestAnimationFrame(schritt);
+  }
+
+  // Scrollrad / Wischen bremst, beschleunigt oder dreht die Richtung
+  window.addEventListener("wheel", (e) => {
+    if (offen()) return;
+    e.preventDefault();
+    tempo = Math.max(-2500, Math.min(2500, tempo + ((e.deltaY || 0) + (e.deltaX || 0)) * 2.2));
+  }, { passive: false });
+  let touchY = null;
+  window.addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (touchY === null || offen()) return;
+    const y = e.touches[0].clientY;
+    tempo = Math.max(-2500, Math.min(2500, tempo + (touchY - y) * 6));
+    touchY = y;
+  }, { passive: true });
+  window.addEventListener("touchend", () => { touchY = null; }, { passive: true });
+  window.addEventListener("resize", groessen);
+  document.addEventListener("visibilitychange", videosSteuern);
+
+  // ---------- Projektansicht ----------
+  const video = $("video");
+  const spulen = $("spulen");
+  let aktuell = -1, tonAn = false, vonHandPausiert = false, letzterFokus = null;
+
+  const listeEl = $("liste");
+  PROJEKTE.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "liste-eintrag";
+    b.setAttribute("aria-label", "Projekt " + zwei(i + 1) + " anzeigen: " + p.titel);
+    const nr = document.createElement("span"); nr.className = "liste-nr"; nr.textContent = zwei(i + 1);
+    const ti = document.createElement("span"); ti.className = "liste-titel"; ti.textContent = p.titel;
+    const ar = document.createElement("span"); ar.className = "liste-art"; ar.textContent = p.fotos ? "Fotos" : "Video";
+    b.append(nr, ti, ar);
+    b.addEventListener("click", () => projektZeigen(i));
+    listeEl.appendChild(b);
+  });
+
+  function zeitText(s) {
+    s = Math.floor(s || 0);
+    return zwei(Math.floor(s / 60)) + ":" + zwei(s % 60);
+  }
+  function fortschritt() {
+    const d = video.duration || 0, t = video.currentTime || 0;
+    spulen.max = d ? String(d) : "1";
+    spulen.value = String(t);
+    spulen.style.setProperty("--fortschritt", (d ? (100 * t) / d : 0).toFixed(2) + "%");
+    $("zeit").textContent = zeitText(t) + " / " + zeitText(d);
+  }
+  function playText() { $("btn-play").textContent = video.paused ? "Abspielen" : "Pause"; }
+
+  function projektZeigen(i) {
+    aktuell = (i + PROJEKTE.length) % PROJEKTE.length;
+    const p = PROJEKTE[aktuell];
+    $("p-nummer").textContent = zwei(aktuell + 1);
+    $("p-titel").textContent = p.titel;
+    $("p-meta").textContent = meta(p);
+    $("p-text").textContent = p.text || "";
+    listeEl.querySelectorAll(".liste-eintrag").forEach((b, k) => b.setAttribute("aria-current", k === aktuell ? "true" : "false"));
+
+    const fotos = Array.isArray(p.fotos) && p.fotos.length > 0;
+    $("video-flaeche").hidden = fotos;
+    $("foto-raster").hidden = !fotos;
+
+    if (fotos) {
+      video.pause(); video.removeAttribute("src"); video.load();
+      const raster = $("foto-raster");
+      raster.replaceChildren();
+      for (const f of p.fotos) {
+        const img = document.createElement("img");
+        img.src = mediaPfad(p, f.datei || f);
+        img.alt = f.beschreibung || "";
+        img.loading = "lazy";
+        raster.appendChild(img);
+      }
+    } else {
+      const r = verhaeltnis(p.format);
+      const box = $("video-box");
+      box.style.aspectRatio = String(r);
+      box.style.width = "min(100cqw, calc(100cqh * " + r + "))";
+      vonHandPausiert = false;
+      video.poster = mediaPfad(p, "poster.jpg");
+      video.src = mediaPfad(p, "video.mp4");
+      video.muted = !tonAn;
+      const pr = video.play(); if (pr && pr.catch) pr.catch(() => playText());
+    }
+    fortschritt(); playText();
+  }
+
+  function projektOeffnen(i) {
+    letzterFokus = document.activeElement;
+    hover = false;
+    $("projekt").hidden = false;
+    projektZeigen(i);
+    videosSteuern();
+    $("projekt").querySelector("[data-schliessen]").focus();
+  }
+  function ebeneSchliessen() {
+    if (!$("projekt").hidden) { video.pause(); $("projekt").hidden = true; }
+    $("ueber").hidden = true;
+    if (letzterFokus && letzterFokus.focus) letzterFokus.focus();
+    videosSteuern();
+  }
+
+  video.addEventListener("timeupdate", fortschritt);
+  video.addEventListener("loadedmetadata", fortschritt);
+  video.addEventListener("play", playText);
+  video.addEventListener("pause", playText);
+  $("btn-play").addEventListener("click", () => {
+    if (video.paused) { vonHandPausiert = false; const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    else { vonHandPausiert = true; video.pause(); }
+  });
+  $("btn-ton").addEventListener("click", () => {
+    tonAn = !tonAn;
+    video.muted = !tonAn;
+    $("btn-ton").textContent = tonAn ? "Ton: an" : "Ton: aus";
+    if (tonAn && video.paused && !vonHandPausiert) video.play().catch(() => {});
+  });
+  spulen.addEventListener("input", () => {
+    const t = parseFloat(spulen.value);
+    if (isFinite(t)) video.currentTime = t;
+    fortschritt();
+  });
+  $("btn-zurueck").addEventListener("click", () => projektZeigen(aktuell - 1));
+  $("btn-weiter").addEventListener("click", () => projektZeigen(aktuell + 1));
+
+  // ---------- Über & Kontakt ----------
+  document.querySelectorAll("[data-oeffne='ueber']").forEach((b) => b.addEventListener("click", () => {
+    letzterFokus = document.activeElement;
+    $("ueber").hidden = false;
+    videosSteuern();
+    $("ueber").querySelector("[data-schliessen]").focus();
+  }));
+  document.querySelectorAll("[data-schliessen]").forEach((b) => b.addEventListener("click", ebeneSchliessen));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && offen()) ebeneSchliessen();
+    else if (!$("projekt").hidden && e.key === "ArrowRight" && e.target === document.body) projektZeigen(aktuell + 1);
+    else if (!$("projekt").hidden && e.key === "ArrowLeft" && e.target === document.body) projektZeigen(aktuell - 1);
+  });
+
+  // ---------- Start ----------
+  groessen();
+  videosSteuern();
+  requestAnimationFrame(schritt);
+})();

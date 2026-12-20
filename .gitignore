@@ -1,0 +1,22 @@
+# System- und Editor-Dateien
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Große Originale gehören nicht ins Repository – nur die Web-Versionen in media/
+*.mov
+*.prores
+*.aep
+*.blend
+*.blend1
+*.psd
+*.ai
+originale/
+
+# Niemals Zugangsdaten einchecken
+.env
+.env.*
+*.pem
+*.key
+secrets*

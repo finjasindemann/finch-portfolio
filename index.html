@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>finch. – 3D · Bewegtbild · Installation</title>
+  <meta name="description" content="Portfolio von Finja Sindemann: 3D, Motion Design, Bewegtbild und Installation aus Hannover.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="content/inhalt.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <header class="kopf">
+    <nav class="kopf-nav" aria-label="Hauptnavigation">
+      <span class="logo">finch.</span>
+      <button class="link-btn" type="button" data-oeffne="ueber">Über</button>
+      <button class="link-btn" type="button" data-oeffne="ueber">Kontakt</button>
+    </nav>
+    <a class="kopf-mail" id="kopf-mail" href="#"></a>
+  </header>
+
+  <main>
+    <h1 class="sr-only">finch. – Portfolio von Finja Sindemann</h1>
+    <div class="feld" id="feld" aria-label="Arbeiten"></div>
+  </main>
+
+  <div class="wortmarke" aria-hidden="true">
+    <div class="wortmarke-zeile"><span id="zeile"></span><span id="stadt"></span></div>
+    <div class="wortmarke-name"><span class="f">f</span>inch.</div>
+  </div>
+
+  <!-- Projektansicht -->
+  <div class="ebene projekt" id="projekt" role="dialog" aria-modal="true" aria-labelledby="p-titel" hidden>
+    <div class="projekt-kopf">
+      <span><span class="akzent" id="p-nummer"></span> / <span id="p-gesamt"></span></span>
+      <button class="link-btn" type="button" data-schliessen>Schließen ×</button>
+    </div>
+    <div class="projekt-raster">
+      <div class="medien" id="medien">
+        <div class="video-flaeche" id="video-flaeche">
+          <div class="video-box" id="video-box">
+            <video id="video" playsinline loop muted preload="metadata"></video>
+            <div class="steuerung">
+              <button class="link-btn" type="button" id="btn-play">Pause</button>
+              <button class="link-btn" type="button" id="btn-ton">Ton: aus</button>
+              <span class="zeit" id="zeit">00:00 / 00:00</span>
+            </div>
+            <input class="spulen" id="spulen" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position im Video">
+          </div>
+        </div>
+        <div class="foto-raster" id="foto-raster" hidden></div>
+      </div>
+      <aside class="info">
+        <div class="liste">
+          <span class="liste-kopf">Alle Projekte</span>
+          <div id="liste"></div>
+          <div class="blaettern">
+            <button class="link-btn" type="button" id="btn-zurueck" aria-label="Vorheriges Projekt">← Zurück</button>
+            <button class="link-btn" type="button" id="btn-weiter" aria-label="Nächstes Projekt">Weiter →</button>
+          </div>
+        </div>
+        <div class="beschreibung">
+          <div>
+            <h2 class="p-titel" id="p-titel"></h2>
+            <span class="p-meta" id="p-meta"></span>
+          </div>
+          <p class="p-text" id="p-text"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Über & Kontakt -->
+  <div class="ebene ueber" id="ueber" role="dialog" aria-modal="true" aria-label="Über und Kontakt" hidden>
+    <div class="ueber-kopf">
+      <button class="link-btn" type="button" data-schliessen>Schließen ×</button>
+    </div>
+    <section class="ueber-block">
+      <h2>Über</h2>
+      <p class="ueber-text" id="ueber-text"></p>
+    </section>
+    <section class="ueber-block klein">
+      <h2>Kontakt</h2>
+      <div class="kontakt">
+        <a id="kontakt-mail" href="#"></a>
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <span class="leise">© finch. <span id="jahr"></span></span>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p class="noscript">Diese Seite braucht JavaScript, um die Arbeiten zu zeigen.</p></noscript>
+</body>
+</html>
