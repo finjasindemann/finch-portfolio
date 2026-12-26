@@ -17,6 +17,7 @@ finch-portfolio/
 │       └── 01-zehrstrasse/
 │           ├── video.mp4   ganzes Video (Projektansicht)
 │           ├── loop.mp4    kurzer Loop ohne Ton (Startseite)
+│           ├── loop-2.mp4  optional: zweiter Ausschnitt für die zweite Kachel
 │           └── poster.jpg  Standbild
 ├── assets/
 │   ├── css/style.css     Gestaltung (Farben, Schrift, Abstände)

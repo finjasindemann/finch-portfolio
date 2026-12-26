@@ -56,6 +56,8 @@
     for (let r = 0; r < EINSTELLUNGEN.kachelnProProjekt; r++) PROJEKTE.forEach((_, i) => pool.push(i));
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     const cols = Math.max(1, Math.ceil(pool.length / 2)), rows = 2;
+    const kopie = {};                         // wie oft das Projekt schon vorkam
+    const startZufall = zufall(EINSTELLUNGEN.muster + 101);
 
     pool.forEach((pi, k) => {
       const p = PROJEKTE[pi];
@@ -83,7 +85,14 @@
       v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
       v.preload = "auto";
       v.poster = mediaPfad(p, "poster.jpg");
-      v.src = mediaPfad(p, "loop.mp4");
+      // zweite Kachel eines Projekts zeigt einen anderen Ausschnitt (loop-2.mp4), falls vorhanden
+      const nr = (kopie[pi] = (kopie[pi] || 0) + 1);
+      const loopDatei = nr === 2 ? "loop-2.mp4" : "loop.mp4";
+      v.src = mediaPfad(p, loopDatei);
+      if (loopDatei !== "loop.mp4") v.addEventListener("error", () => { v.src = mediaPfad(p, "loop.mp4"); }, { once: true });
+      // nicht alle Loops vom ersten Bild an starten
+      const start = startZufall();
+      v.addEventListener("loadedmetadata", () => { if (v.duration) v.currentTime = start * v.duration; }, { once: true });
       v.setAttribute("aria-hidden", "true");
       medium.appendChild(v);
 
