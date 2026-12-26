@@ -9,13 +9,15 @@
     media/projekte/<ordner>/ die drei Dateien video.mp4, loop.mp4 und poster.jpg ablegen
     (das Skript scripts/neues-video.sh erstellt sie dir aus deinem Original-Video).
   - format: Seitenverhältnis des Videos, z. B. "16:9" (quer) oder "9:16" (hoch).
+  - kategorien: in welchen Bereichen (unten links auf der Startseite) das Projekt auftaucht.
 
   Hier gehören KEINE Passwörter, Schlüssel oder Zugangsdaten hinein.
 */
 
 window.FINCH_SEITE = {
   name: "finch.",
-  zeile: "3D · Bewegtbild · Installation",
+  // Bereiche unten links auf der Startseite. Jedes Projekt bekommt unten bei "kategorien" einen oder mehrere davon.
+  kategorien: ["3D", "Bewegtbild", "Virtual Reality", "Grafik"],
   stadt: "Hannover",
   email: "finja.sindemann@googlemail.com",
   ueber:
@@ -26,6 +28,7 @@ window.FINCH_SEITE = {
 window.FINCH_PROJEKTE = [
   {
     ordner: "01-zehrstrasse",
+    kategorien: ["3D"],
     titel: "Zehrstrasse",
     art: "3D",
     jahr: "2025",
@@ -35,6 +38,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "02-tauben-am-steuer",
+    kategorien: ["Bewegtbild"],
     titel: "Tauben am Steuer",
     art: "KI · Bewegtbild",
     jahr: "2025",
@@ -44,6 +48,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "03-orchideen",
+    kategorien: ["3D", "Bewegtbild"],
     titel: "Orchideen",
     art: "VJing",
     jahr: "2026",
@@ -53,6 +58,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "04-mathilda-invites",
+    kategorien: ["Bewegtbild", "Grafik"],
     titel: "MATHILDA invites",
     art: "Motion Design · Bewegtbild",
     jahr: "2025",
@@ -62,6 +68,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "05-waescheleinen",
+    kategorien: ["Bewegtbild"],
     titel: "Wäscheleinen",
     art: "Multimedia-Installation",
     jahr: "2025",
@@ -71,6 +78,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "06-sapadore",
+    kategorien: ["Bewegtbild"],
     titel: "SAPADORE",
     art: "Film",
     jahr: "2025",
@@ -80,6 +88,7 @@ window.FINCH_PROJEKTE = [
   },
   {
     ordner: "07-u-bahn",
+    kategorien: ["Bewegtbild"],
     titel: "U-Bahn",
     art: "Film",
     jahr: "2024",

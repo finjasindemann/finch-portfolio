@@ -28,9 +28,9 @@
     <div class="feld" id="feld" aria-label="Arbeiten"></div>
   </main>
 
-  <div class="wortmarke" aria-hidden="true">
-    <div class="wortmarke-zeile"><span id="zeile"></span><span id="stadt"></span></div>
-    <div class="wortmarke-name"><span class="f">f</span>inch.</div>
+  <div class="wortmarke">
+    <div class="wortmarke-zeile"><nav class="kategorien" id="kategorien" aria-label="Bereiche"></nav><span id="stadt"></span></div>
+    <div class="wortmarke-name" aria-hidden="true"><span class="f">f</span>inch.</div>
   </div>
 
   <!-- Projektansicht -->
@@ -56,7 +56,7 @@
       </div>
       <aside class="info">
         <div class="liste">
-          <span class="liste-kopf">Alle Projekte</span>
+          <div class="liste-kopf" id="filter" role="group" aria-label="Projekte filtern"></div>
           <div id="liste"></div>
           <div class="blaettern">
             <button class="link-btn" type="button" id="btn-zurueck" aria-label="Vorheriges Projekt">← Zurück</button>

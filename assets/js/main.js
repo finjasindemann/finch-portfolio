@@ -25,7 +25,6 @@
 
   // ---------- Texte einsetzen ----------
   const $ = (id) => document.getElementById(id);
-  $("zeile").textContent = SEITE.zeile || "";
   $("stadt").textContent = SEITE.stadt || "";
   $("ueber-text").textContent = SEITE.ueber || "";
   $("jahr").textContent = SEITE.jahr || String(new Date().getFullYear());
@@ -101,7 +100,7 @@
       el.appendChild(btn);
       feld.appendChild(el);
 
-      btn.addEventListener("click", () => projektOeffnen(pi));
+      btn.addEventListener("click", () => projektOeffnen(pi, null));
       btn.addEventListener("mouseenter", () => { hover = true; });
       btn.addEventListener("mouseleave", () => { hover = false; });
       btn.addEventListener("focus", () => { hover = true; });
@@ -121,7 +120,9 @@
   let vw = window.innerWidth, vh = window.innerHeight;
   let pad = 0, TW = 0, TH = 0;
   let offset = 0, tempo = 0, hover = false, zuletzt = 0, bild = 0, dtGlatt = 1 / 60;
-  const offen = () => !$("projekt").hidden || !$("ueber").hidden;
+  const projektOffen = () => !$("projekt").hidden;
+  const ueberOffen = () => !$("ueber").hidden;
+  const offen = () => projektOffen() || ueberOffen();
   const mod = (n, m) => ((n % m) + m) % m;
 
   function groessen() {
@@ -146,7 +147,7 @@
 
   // nur die sichtbaren Loops nahe der Mitte abspielen – spart Rechenleistung
   function videosSteuern() {
-    const pausiert = offen() || document.hidden;
+    const pausiert = projektOffen() || document.hidden;
     const rand = 250; // Loops schon kurz vor dem Bildrand starten, damit das Anlaufen nicht im Bild ruckelt
     const liste = kacheln.map((k) => {
       const sichtbar = !pausiert && k.x < vw + rand && k.x + k.w > -rand && k.y < vh + rand && k.y + k.h > -rand;
@@ -168,7 +169,7 @@
     zuletzt = t;
     dtGlatt += (roh - dtGlatt) * 0.12;   // gleicht unregelmäßige Bildwechsel aus → ruhigere Bewegung
     const dt = dtGlatt;
-    const ziel = offen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0 : EINSTELLUNGEN.tempo) * 55;
+    const ziel = projektOffen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0 : EINSTELLUNGEN.tempo) * 55;
     tempo += (ziel - tempo) * Math.min(1, dt * 1.8);
     if (Math.abs(tempo) > 0.05) { offset += tempo * dt; platzieren(); }
     if (++bild % 12 === 0) videosSteuern();
@@ -211,18 +212,70 @@
   }
 
   const listeEl = $("liste");
-  PROJEKTE.forEach((p, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "liste-eintrag";
-    b.setAttribute("aria-label", "Projekt " + zwei(i + 1) + " anzeigen: " + p.titel);
-    const nr = document.createElement("span"); nr.className = "liste-nr"; nr.textContent = zwei(i + 1);
-    const ti = document.createElement("span"); ti.className = "liste-titel"; ti.textContent = p.titel;
-    const ar = document.createElement("span"); ar.className = "liste-art"; ar.textContent = p.fotos ? "Fotos" : "Video";
-    b.append(nr, ti, ar);
-    b.addEventListener("click", () => projektZeigen(i));
-    listeEl.appendChild(b);
-  });
+  const KATEGORIEN = Array.isArray(SEITE.kategorien) ? SEITE.kategorien : [];
+  let filter = null; // null = alle Projekte
+  const hatKategorie = (p, k) => Array.isArray(p.kategorien) && p.kategorien.indexOf(k) !== -1;
+  const sichtbare = () => PROJEKTE.map((p, i) => i).filter((i) => !filter || hatKategorie(PROJEKTE[i], filter));
+  const anzahl = (k) => PROJEKTE.filter((p) => hatKategorie(p, k)).length;
+
+  // Bereiche unten links auf der Startseite
+  (function kategorienStartseite() {
+    const nav = $("kategorien");
+    KATEGORIEN.forEach((k, n) => {
+      if (n > 0) { const t = document.createElement("span"); t.textContent = "·"; t.setAttribute("aria-hidden", "true"); nav.appendChild(t); }
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "link-btn"; b.textContent = k;
+      if (anzahl(k) === 0) {
+        b.classList.add("kategorie-leer"); b.setAttribute("aria-disabled", "true"); b.title = "Projekte folgen bald";
+      } else {
+        b.addEventListener("click", () => { const first = PROJEKTE.findIndex((p) => hatKategorie(p, k)); projektOeffnen(first, k); });
+      }
+      nav.appendChild(b);
+    });
+  })();
+
+  function filterZeigen() {
+    const box = $("filter");
+    box.replaceChildren();
+    [null].concat(KATEGORIEN).forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "link-btn filter-btn";
+      b.textContent = k === null ? "Alle Projekte" : k;
+      b.setAttribute("aria-pressed", filter === k ? "true" : "false");
+      if (k !== null && anzahl(k) === 0) { b.disabled = true; b.title = "Projekte folgen bald"; }
+      b.addEventListener("click", () => {
+        filter = k;
+        filterZeigen();
+        const liste = sichtbare();
+        if (liste.indexOf(aktuell) === -1 && liste.length) projektZeigen(liste[0]); else listeZeigen();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function listeZeigen() {
+    listeEl.replaceChildren();
+    for (const i of sichtbare()) {
+      const p = PROJEKTE[i];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "liste-eintrag";
+      b.setAttribute("aria-label", "Projekt " + zwei(i + 1) + " anzeigen: " + p.titel);
+      b.setAttribute("aria-current", i === aktuell ? "true" : "false");
+      const nr = document.createElement("span"); nr.className = "liste-nr"; nr.textContent = zwei(i + 1);
+      const ti = document.createElement("span"); ti.className = "liste-titel"; ti.textContent = p.titel;
+      const ar = document.createElement("span"); ar.className = "liste-art"; ar.textContent = p.art || (p.fotos ? "Fotos" : "Video");
+      b.append(nr, ti, ar);
+      b.addEventListener("click", () => projektZeigen(i));
+      listeEl.appendChild(b);
+    }
+  }
+  function blaettern(schritt) {
+    const liste = sichtbare();
+    if (!liste.length) return;
+    const pos = liste.indexOf(aktuell);
+    projektZeigen(liste[((pos === -1 ? 0 : pos + schritt) + liste.length) % liste.length]);
+  }
 
   function zeitText(s) {
     s = Math.floor(s || 0);
@@ -244,7 +297,7 @@
     $("p-titel").textContent = p.titel;
     $("p-meta").textContent = meta(p);
     $("p-text").textContent = p.text || "";
-    listeEl.querySelectorAll(".liste-eintrag").forEach((b, k) => b.setAttribute("aria-current", k === aktuell ? "true" : "false"));
+    listeZeigen();
 
     const fotos = Array.isArray(p.fotos) && p.fotos.length > 0;
     $("video-flaeche").hidden = fotos;
@@ -263,7 +316,9 @@
       }
     } else {
       aktuellesFormat = verhaeltnis(p.format);
+      $("video-box").classList.add("laedt");   // erst zeigen, wenn Größe und erstes Bild stehen
       videoGroesse();
+      requestAnimationFrame(videoGroesse);
       vonHandPausiert = false;
       video.poster = mediaPfad(p, "poster.jpg");
       video.src = mediaPfad(p, "video.mp4");
@@ -273,9 +328,12 @@
     fortschritt(); playText();
   }
 
-  function projektOeffnen(i) {
+  function projektOeffnen(i, kategorie) {
     letzterFokus = document.activeElement;
     hover = false;
+    filter = kategorie || null;
+    filterZeigen();
+    $("ueber").hidden = true;
     $("projekt").hidden = false;
     projektZeigen(i);
     requestAnimationFrame(videoGroesse);
@@ -285,18 +343,22 @@
   function ebeneSchliessen() {
     if (!$("projekt").hidden) { video.pause(); $("projekt").hidden = true; }
     $("ueber").hidden = true;
+    document.body.classList.remove("ueber-offen");
     if (letzterFokus && letzterFokus.focus) letzterFokus.focus();
     videosSteuern();
   }
 
+  video.addEventListener("loadeddata", () => { videoGroesse(); $("video-box").classList.remove("laedt"); });
   video.addEventListener("timeupdate", fortschritt);
   video.addEventListener("loadedmetadata", fortschritt);
   video.addEventListener("play", playText);
   video.addEventListener("pause", playText);
-  $("btn-play").addEventListener("click", () => {
+  function playPause() {
     if (video.paused) { vonHandPausiert = false; const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); }
     else { vonHandPausiert = true; video.pause(); }
-  });
+  }
+  $("btn-play").addEventListener("click", playPause);
+  video.addEventListener("click", playPause);
   $("btn-ton").addEventListener("click", () => {
     tonAn = !tonAn;
     video.muted = !tonAn;
@@ -308,21 +370,38 @@
     if (isFinite(t)) video.currentTime = t;
     fortschritt();
   });
-  $("btn-zurueck").addEventListener("click", () => projektZeigen(aktuell - 1));
-  $("btn-weiter").addEventListener("click", () => projektZeigen(aktuell + 1));
+  $("btn-zurueck").addEventListener("click", () => blaettern(-1));
+  $("btn-weiter").addEventListener("click", () => blaettern(1));
 
   // ---------- Über & Kontakt ----------
   document.querySelectorAll("[data-oeffne='ueber']").forEach((b) => b.addEventListener("click", () => {
     letzterFokus = document.activeElement;
     $("ueber").hidden = false;
+    document.body.classList.add("ueber-offen");
     videosSteuern();
     $("ueber").querySelector("[data-schliessen]").focus();
   }));
   document.querySelectorAll("[data-schliessen]").forEach((b) => b.addEventListener("click", ebeneSchliessen));
+  // Klick neben den Text schließt Über/Kontakt
+  $("ueber").addEventListener("click", (e) => { if (e.target === $("ueber")) ebeneSchliessen(); });
+
+  // Tastatur: Esc schließt, Leertaste = Play/Pause, Pfeile = blättern
+  let perTastatur = false;
+  document.addEventListener("mousedown", () => { perTastatur = false; });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && offen()) ebeneSchliessen();
-    else if (!$("projekt").hidden && e.key === "ArrowRight" && e.target === document.body) projektZeigen(aktuell + 1);
-    else if (!$("projekt").hidden && e.key === "ArrowLeft" && e.target === document.body) projektZeigen(aktuell - 1);
+    if (e.key === "Tab") perTastatur = true;
+    if (e.key === "Escape" && offen()) { ebeneSchliessen(); return; }
+    if (!projektOffen()) return;
+    const tag = e.target && e.target.tagName;
+    if (e.key === " " || e.code === "Space") {
+      // Wer mit Tab einen Knopf ausgewählt hat, soll ihn mit der Leertaste weiter auslösen können
+      if (perTastatur && (tag === "BUTTON" || tag === "A")) return;
+      if (tag === "INPUT" && e.target !== spulen) return;
+      e.preventDefault();
+      if ($("video-flaeche").hidden) return;
+      playPause();
+    } else if (e.key === "ArrowRight" && tag !== "INPUT") { blaettern(1); }
+    else if (e.key === "ArrowLeft" && tag !== "INPUT") { blaettern(-1); }
   });
 
   // ---------- Start ----------
