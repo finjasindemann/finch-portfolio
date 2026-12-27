@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>finch. – 3D · Bewegtbild · Installation</title>
-  <meta name="description" content="Portfolio von Finja Sindemann: 3D, Motion Design, Bewegtbild und Installation aus Hannover.">
+  <title>finch. – 3D · Motion Design · Installation</title>
+  <meta name="description" content="Portfolio von Finja Sindemann: 3D, Motion Design und Installation aus Hannover.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -44,6 +44,10 @@
         <div class="video-flaeche" id="video-flaeche">
           <div class="video-box" id="video-box">
             <video id="video" playsinline loop muted preload="metadata"></video>
+            <div class="symbol" aria-hidden="true">
+              <svg class="symbol-play" viewBox="0 0 64 64"><path d="M18 10 54 32 18 54Z"/></svg>
+              <svg class="symbol-pause" viewBox="0 0 64 64"><path d="M17 11h10v42H17zM37 11h10v42H37z"/></svg>
+            </div>
             <div class="steuerung">
               <button class="link-btn" type="button" id="btn-play">Pause</button>
               <button class="link-btn" type="button" id="btn-ton">Ton: aus</button>
@@ -56,7 +60,6 @@
       </div>
       <aside class="info">
         <div class="liste">
-          <div class="liste-kopf" id="filter" role="group" aria-label="Projekte filtern"></div>
           <div id="liste"></div>
           <div class="blaettern">
             <button class="link-btn" type="button" id="btn-zurueck" aria-label="Vorheriges Projekt">← Zurück</button>

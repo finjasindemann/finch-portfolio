@@ -109,7 +109,7 @@
       el.appendChild(btn);
       feld.appendChild(el);
 
-      btn.addEventListener("click", () => projektOeffnen(pi, null));
+      btn.addEventListener("click", () => projektOeffnen(pi));
       btn.addEventListener("mouseenter", () => { hover = true; });
       btn.addEventListener("mouseleave", () => { hover = false; });
       btn.addEventListener("focus", () => { hover = true; });
@@ -222,50 +222,24 @@
 
   const listeEl = $("liste");
   const KATEGORIEN = Array.isArray(SEITE.kategorien) ? SEITE.kategorien : [];
-  let filter = null; // null = alle Projekte
   const hatKategorie = (p, k) => Array.isArray(p.kategorien) && p.kategorien.indexOf(k) !== -1;
-  const sichtbare = () => PROJEKTE.map((p, i) => i).filter((i) => !filter || hatKategorie(PROJEKTE[i], filter));
-  const anzahl = (k) => PROJEKTE.filter((p) => hatKategorie(p, k)).length;
 
-  // Bereiche unten links auf der Startseite
+  // Bereiche unten links auf der Startseite: Links in die Projektansicht.
+  // Geöffnet wird das erste Projekt des Bereichs, ohne passendes Projekt das erste der Liste.
   (function kategorienStartseite() {
     const nav = $("kategorien");
     KATEGORIEN.forEach((k, n) => {
       if (n > 0) { const t = document.createElement("span"); t.textContent = "·"; t.setAttribute("aria-hidden", "true"); nav.appendChild(t); }
       const b = document.createElement("button");
       b.type = "button"; b.className = "link-btn"; b.textContent = k;
-      if (anzahl(k) === 0) {
-        b.classList.add("kategorie-leer"); b.setAttribute("aria-disabled", "true"); b.title = "Projekte folgen bald";
-      } else {
-        b.addEventListener("click", () => { const first = PROJEKTE.findIndex((p) => hatKategorie(p, k)); projektOeffnen(first, k); });
-      }
+      b.addEventListener("click", () => projektOeffnen(Math.max(0, PROJEKTE.findIndex((p) => hatKategorie(p, k)))));
       nav.appendChild(b);
     });
   })();
 
-  function filterZeigen() {
-    const box = $("filter");
-    box.replaceChildren();
-    [null].concat(KATEGORIEN).forEach((k) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "link-btn filter-btn";
-      b.textContent = k === null ? "Alle Projekte" : k;
-      b.setAttribute("aria-pressed", filter === k ? "true" : "false");
-      if (k !== null && anzahl(k) === 0) { b.disabled = true; b.title = "Projekte folgen bald"; }
-      b.addEventListener("click", () => {
-        filter = k;
-        filterZeigen();
-        const liste = sichtbare();
-        if (liste.indexOf(aktuell) === -1 && liste.length) projektZeigen(liste[0]); else listeZeigen();
-      });
-      box.appendChild(b);
-    });
-  }
-
   function listeZeigen() {
     listeEl.replaceChildren();
-    for (const i of sichtbare()) {
-      const p = PROJEKTE[i];
+    PROJEKTE.forEach((p, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "liste-eintrag";
@@ -277,14 +251,9 @@
       b.append(nr, ti, ar);
       b.addEventListener("click", () => projektZeigen(i));
       listeEl.appendChild(b);
-    }
+    });
   }
-  function blaettern(schritt) {
-    const liste = sichtbare();
-    if (!liste.length) return;
-    const pos = liste.indexOf(aktuell);
-    projektZeigen(liste[((pos === -1 ? 0 : pos + schritt) + liste.length) % liste.length]);
-  }
+  const blaettern = (schritt) => projektZeigen(aktuell + schritt);
 
   function zeitText(s) {
     s = Math.floor(s || 0);
@@ -297,7 +266,10 @@
     spulen.style.setProperty("--fortschritt", (d ? (100 * t) / d : 0).toFixed(2) + "%");
     $("zeit").textContent = zeitText(t) + " / " + zeitText(d);
   }
-  function playText() { $("btn-play").textContent = video.paused ? "Abspielen" : "Pause"; }
+  function playText() {
+    $("btn-play").textContent = video.paused ? "Abspielen" : "Pause";
+    $("video-box").classList.toggle("pausiert", video.paused);   // zeigt das Dreieck auf dem Video
+  }
 
   function projektZeigen(i) {
     aktuell = (i + PROJEKTE.length) % PROJEKTE.length;
@@ -337,11 +309,9 @@
     fortschritt(); playText();
   }
 
-  function projektOeffnen(i, kategorie) {
+  function projektOeffnen(i) {
     letzterFokus = document.activeElement;
     hover = false;
-    filter = kategorie || null;
-    filterZeigen();
     $("ueber").hidden = true;
     $("projekt").hidden = false;
     projektZeigen(i);
@@ -362,11 +332,20 @@
   video.addEventListener("loadedmetadata", fortschritt);
   video.addEventListener("play", playText);
   video.addEventListener("pause", playText);
+  // Zeigt kurz die zwei Striche: beim Weiterspielen und wenn die Maus aufs Video kommt.
+  // Danach verschwinden sie, damit sie die Arbeit nicht verdecken.
+  let symbolZeit = 0;
+  function symbolKurzZeigen() {
+    clearTimeout(symbolZeit);
+    $("video-box").classList.add("symbol-kurz");
+    symbolZeit = setTimeout(() => $("video-box").classList.remove("symbol-kurz"), 700);
+  }
   function playPause() {
-    if (video.paused) { vonHandPausiert = false; const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    if (video.paused) { symbolKurzZeigen(); vonHandPausiert = false; const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); }
     else { vonHandPausiert = true; video.pause(); }
   }
   $("btn-play").addEventListener("click", playPause);
+  $("video-box").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") symbolKurzZeigen(); });
   video.addEventListener("click", playPause);
   $("btn-ton").addEventListener("click", () => {
     tonAn = !tonAn;

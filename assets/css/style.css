@@ -79,11 +79,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   position: fixed; left: 1.6vw; bottom: 1.2vw; z-index: 40;
   pointer-events: none; color: #fff; mix-blend-mode: difference;
 }
-.wortmarke-zeile { display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; font-weight: 500; margin: 0 0 2.4vw 0.6vw; pointer-events: auto; }
-.kategorien { display: flex; flex-wrap: wrap; gap: 0 6px; }
-.kategorien .link-btn + .trenner::before { content: "·"; }
-.kategorie-leer { opacity: 0.45; cursor: default; }
-.kategorie-leer:hover { text-decoration: none; }
+.wortmarke-zeile { display: flex; align-items: baseline; gap: 24px; white-space: nowrap; line-height: 24px; font-size: 14px; font-weight: 500; margin: 0 0 2.4vw 0.6vw; pointer-events: auto; }
+.kategorien { display: flex; align-items: baseline; gap: 0 6px; }
+.kategorien .link-btn:hover, .kategorien .link-btn:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .wortmarke-name { font-size: 23vw; line-height: 0.76; font-weight: 700; letter-spacing: -0.055em; }
 .wortmarke-name .f { margin-right: 0.06em; }
 
@@ -123,6 +121,15 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .video-box:hover .steuerung, .video-box:focus-within .steuerung { opacity: 1; }
 .zeit { margin-left: auto; }
 
+/* Dreieck / zwei Striche mitten auf dem Video */
+.symbol { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.symbol svg {
+  grid-area: 1 / 1; width: 72px; height: 72px; fill: #fff; opacity: 0; transition: opacity .25s;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, .45));
+}
+.video-box.pausiert .symbol-play, .video-box.symbol-kurz:not(.pausiert) .symbol-pause { opacity: 1; }
+.video-box.laedt .symbol svg { opacity: 0; }
+
 /* Spul-Leiste */
 .spulen {
   --fortschritt: 0%;
@@ -154,11 +161,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Infospalte */
 .info { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-width: 0; }
-.liste { display: flex; flex-direction: column; }
-.liste-kopf { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; font-weight: 500; padding-bottom: 6px; border-bottom: 1px solid var(--linie); }
-.filter-btn { opacity: 0.5; }
-.filter-btn[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
-.filter-btn:disabled { opacity: 0.25; cursor: default; text-decoration: none; }
+.liste { display: flex; flex-direction: column; border-top: 1px solid var(--linie); }
 .liste-leer { padding: 12px 0; font-size: 13px; opacity: 0.6; }
 .liste-eintrag {
   appearance: none; background: none; border: 0; border-bottom: 1px solid var(--linie); margin: 0;
@@ -197,8 +200,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .projekt-raster { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .medien { height: 62vh; }
   .steuerung { opacity: 1; }
+  .symbol svg { width: 52px; height: 52px; }
   .kachel-meta { display: none; }
   .kopf-mail { display: none; }
+  .wortmarke-zeile { gap: 14px; font-size: min(14px, 3.6vw); }
 }
 
 @media (prefers-reduced-motion: reduce) {

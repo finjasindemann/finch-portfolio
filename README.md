@@ -1,6 +1,6 @@
 # finch. – Portfolio
 
-Portfolio-Website von Finja Sindemann: 3D, Bewegtbild, Installation.
+Portfolio-Website von Finja Sindemann: 3D, Motion Design, Installation.
 Reines HTML, CSS und JavaScript, ohne Framework, ohne Build-Schritt und ohne externe Dienste.
 
 ## Ordnerstruktur

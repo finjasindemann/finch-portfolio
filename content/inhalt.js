@@ -17,11 +17,11 @@
 window.FINCH_SEITE = {
   name: "finch.",
   // Bereiche unten links auf der Startseite. Jedes Projekt bekommt unten bei "kategorien" einen oder mehrere davon.
-  kategorien: ["3D", "Bewegtbild", "Virtual Reality", "Grafik"],
+  kategorien: ["3D", "Motion Design", "Virtual Reality", "Grafik"],
   stadt: "Hannover",
   email: "finja.sindemann@googlemail.com",
   ueber:
-    "Ich bin Finja, studiere Visuelle Kommunikation an der Hochschule Hannover. Ich liebe 3D und Motion Design und das Zusammenspiel zwischen analogen und digitalen Medien. Ich wage auch gerade meine ersten Schritte in Richtung VR.",
+    "Ich bin Finja und arbeite am liebsten dort, wo Analoges und Digitales zusammenkommen. Meine liebsten Werkzeuge sind After Effects und Blender, und mit Unity wage ich gerade meine ersten Schritte in Richtung VR. Auch in Illustrator und Photoshop tobe ich mich gerne aus.",
   jahr: "2026"
 };
 
@@ -34,66 +34,66 @@ window.FINCH_PROJEKTE = [
     jahr: "2025",
     format: "16:9",
     text:
-      "In „Zehrstraße“ entsteht eine dystopische Traumwelt, zusammengestellt aus 3D-Scans von Gebäuden und Objekten aus meinem gewohnten Umfeld. Alltägliche Elemente werden digital neu zusammengesetzt und wirken dadurch zeitgleich vertraut und fremd. Zwischen Realität und Surrealität entsteht ein Raum, der gleichzeitig Unbehagen und Faszination erzeugt."
+      "„Zehrstrasse“ ist eine dystopische Traumwelt, gebaut aus meinem gewohnten Umfeld. Dafür habe ich Gebäude und Objekte aus meiner Umgebung in 3D gescannt, vom Kiosk bis zum Altglascontainer, und in Blender zu einer neuen Straße zusammengesetzt. Die Verzerrungen der Scans bleiben sichtbar. So wirkt Alltägliches vertraut und fremd zugleich, und zwischen Realität und Surrealität entsteht ein Raum, der Unbehagen und Faszination auslöst.\n\nTools: Polycam, Blender, DaVinci Resolve"
   },
   {
     ordner: "02-tauben-am-steuer",
-    kategorien: ["Bewegtbild"],
+    kategorien: ["Motion Design"],
     titel: "Tauben am Steuer",
-    art: "KI · Bewegtbild",
+    art: "KI · Motion Design",
     jahr: "2025",
     format: "9:16",
     text:
-      "„Tauben am Steuer“ ist ein experimentelles Projekt mit KI. Eigene Fotos aus meinem gewohnten Umfeld werden mit Video- und Soundbearbeitung KI‘s zum Leben erweckt. Die Fehler der KI wurden zur Inspirationsquelle und formten den Werdegang des Projekts mit."
+      "„Tauben am Steuer“ ist ein Experiment mit KI. Ausgangspunkt sind eigene Fotos von Fassaden und Hauseingängen aus meinem Alltag, die ich mit KI zum Leben erweckt habe. In After Effects habe ich die Clips zu einer Collage geschichtet, in der Busse durch Türen fahren und Tauben durchs Bild fliegen. Die Fehler der KI habe ich nicht aussortiert, sondern als Inspiration genutzt. Sie haben mitbestimmt, wohin sich das Projekt entwickelt. Auch den Sound habe ich mit KI erarbeitet und anschließend zusammengeschnitten.\n\nTools: Sora 2.0, After Effects"
   },
   {
     ordner: "03-orchideen",
-    kategorien: ["3D", "Bewegtbild"],
+    kategorien: ["3D", "Motion Design"],
     titel: "Orchideen",
     art: "VJing",
     jahr: "2026",
     format: "16:9",
     text:
-      "„Orchideen“ entstand als visuelle Begleitung einer Musikveranstaltung. 3D-modellierte Orchideen treffen auf Videomaterial aus meinem alltäglichen Archiv und verschmelzen live mit der Musik.\n\nUmgesetzt mit Blender, Resolume Arena und einem programmierten MIDI-Setup."
+      "„Orchideen“ entstand als visuelle Begleitung einer Musikveranstaltung. In Blender modellierte Orchideen treffen auf Videos aus meinem persönlichen Archiv, sodass sich künstliche Blüten und echter Alltag überlagern. Einen fertigen Film gibt es dabei nicht: Übergänge und Filter steuere ich live über ein selbst programmiertes MIDI-Setup und reagiere damit direkt auf die Musik. So sieht jeder Auftritt anders aus.\n\nTools: Blender, Resolume Arena, MIDI-Controller"
   },
   {
     ordner: "04-mathilda-invites",
-    kategorien: ["Bewegtbild", "Grafik"],
+    kategorien: ["3D", "Motion Design", "Grafik"],
     titel: "MATHILDA invites",
-    art: "Motion Design · Bewegtbild",
+    art: "Motion Design",
     jahr: "2025",
     format: "9:16",
     text:
-      "„MATHILDA invites“ ist ein bewegtes Poster, das ich entwickelt habe, um eine Musikveranstaltung zu bewerben. Begleitend entstanden gedruckte Poster und weitere Motive zum Plakatieren."
+      "„MATHILDA invites“ ist ein bewegtes Poster für eine Musikveranstaltung im Klub Pan. Im Mittelpunkt steht eine glänzende rote Form, die ich in Blender gebaut und animiert habe. Sie dreht sich hinter der Schrift und zeigt dabei immer neue Umrisse, während die Typografie ruhig stehen bleibt und lesbar ist. Aus demselben Motiv sind gedruckte Poster und weitere Motive zum Plakatieren entstanden.\n\nTools: Blender, Illustrator"
   },
   {
     ordner: "05-waescheleinen",
-    kategorien: ["Bewegtbild"],
+    kategorien: ["Motion Design"],
     titel: "Wäscheleinen",
     art: "Multimedia-Installation",
     jahr: "2025",
     format: "16:9",
     text:
-      "In „Wäscheleinen“ entsteht eine fragile Bildarchitektur im rohen Raum eines brutalistisch wirkenden Treppenhauses.\nUnterschiedlich Tief gespannte Tücher fungieren zugleich als Träger und als Störung von projizierten Bildern. Figuren, urbane Sequenzen und Landschaften legen sich über, um und zwischen die Stoffe. Es entsteht ein Gesamtbild aus Fragmenten.\n\nIn einem Raum, der sonst zum schnellen Durchqueren einlädt, setzt die Installation einen Gegenimpuls. Sie verlangsamt, ohne Stillstand zu fordern. Dadurch entsteht eine unerwartete Ruhe in der sonst kargen, flüchtigen Passage."
+      "„Wäscheleinen“ ist eine Videoinstallation in einem kargen, brutalistisch wirkenden Treppenhaus. Ich habe Tücher unterschiedlich tief in den Raum gespannt und Videos darauf projiziert. Der Stoff trägt die Bilder und zerstört sie zugleich: Figuren, Stadtszenen und Landschaften brechen sich in den Falten und werden zu einem Gesamtbild aus Fragmenten. An einem Ort, den man sonst nur schnell durchquert, entsteht so eine unerwartete Ruhe.\n\nTools: DaVinci Resolve, Projektion auf Stoff"
   },
   {
     ordner: "06-sapadore",
-    kategorien: ["Bewegtbild"],
-    titel: "SAPADORE",
+    kategorien: ["Motion Design"],
+    titel: "SAPADORES",
     art: "Film",
     jahr: "2025",
     format: "16:9",
     text:
-      "Dieser Film entstand während meiner Zeit in Lissabon und stellt meinen Weg nach Hause dar."
+      "„SAPADORES“ entstand während meiner Zeit in Lissabon und ist nach der Bushaltestelle bei meinem alten Zuhause benannt. Auf meinen alltäglichen Wegen durch die neue Stadt habe ich Videos gesammelt, von Wäscheleinen vor Fenstern, parkenden Autos und Anzeigetafeln. Daraus habe ich einen Film geschnitten, der den Trubel und gleichzeitig die Ruhe meines Alltags dort einfängt.\n\nTools: Kamera, After Effects"
   },
   {
     ordner: "07-u-bahn",
-    kategorien: ["Bewegtbild"],
+    kategorien: ["Motion Design"],
     titel: "U-Bahn",
     art: "Film",
-    jahr: "2024",
+    jahr: "2025",
     format: "9:16",
     text:
-      "Ein Film, der nach einem wilden Traum entstanden ist, in dem mein Hauseingang eine Hauptrolle spielte. Dafür habe ich eigenes Film- und Fotomaterial mit Stock Footage kombiniert."
+      "„U-Bahn“ entstand nach einem wilden Traum, in dem mein Hauseingang eine Hauptrolle spielte. Dafür habe ich eigenes Film- und Fotomaterial aus Köln mit Stock Footage kombiniert. Türen und Fenster werden zu Rahmen, in denen andere Orte auftauchen. Den Schnitt habe ich an die urbanen, teils schnelllebigen Bilder angepasst, um die Essenz der Großstadt einzufangen, in der ich damals lebte. Der Titel kommt vom Track, der im Film läuft.\n\nTools: After Effects, Illustrator"
   }
 ];
