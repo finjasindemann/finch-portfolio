@@ -207,7 +207,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .beschreibung { order: -1; max-width: none; }
   .p-titel { font-size: 20px; }
   .p-text { font-size: 15px; }
-  .blaettern { padding: 16px 0 8px; font-size: 15px; }
+  .blaettern { order: -1; padding: 0 0 8px; font-size: 15px; }
+  .liste { border-top: 0; }
+  #liste { border-top: 1px solid var(--linie); }
   .blaettern .link-btn { min-height: 44px; }
   .liste-eintrag { min-height: 44px; font-size: 14px; }
   .steuerung { opacity: 1; }
@@ -215,8 +217,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .kachel-meta { display: none; }
   .kopf-mail { display: none; }
   /* Wortmarke: Bereiche klein, Hannover darunter, finch. über ca. drei Viertel der Breite */
-  /* Unterkante von „finch.“ liegt auf der Linie zum unteren Drittel des Bildschirms */
-  .wortmarke { left: 4vw; bottom: 33.333vh; bottom: 33.333svh; }
+  .wortmarke { left: 4vw; bottom: 14vh; bottom: 14svh; }
   .wortmarke-zeile { flex-direction: column; align-items: flex-start; gap: 0; font-size: 11px; line-height: 20px; margin: 0 0 3vw 0.5vw; }
   .kategorien .link-btn { min-height: 20px; }
   .wortmarke-name { font-size: 33vw; }
