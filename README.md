@@ -67,6 +67,13 @@ Jedes Projekt ist ein Block:
 Originale (.mov, ProRes, .blend …) gehören **nicht** in diesen Ordner. Die `.gitignore` blockiert sie zur Sicherheit.
 GitHub erlaubt höchstens 100 MB pro Datei, am besten bleibt jedes `video.mp4` unter 50 MB.
 
+## Nach Änderungen: Versionsnummer erhöhen
+
+Browser merken sich CSS- und JavaScript-Dateien eine Weile. Damit Besucher nach einer Änderung
+sofort die neue Version bekommen, steht hinter den Dateien in `index.html`, `impressum.html` und
+`datenschutz.html` eine Versionsnummer wie `?v=20261229b`. Nach jeder Änderung an `style.css`,
+`main.js` oder `inhalt.js` diese Nummer überall gleich ändern (z. B. auf das heutige Datum).
+
 ## Lokal anschauen
 
 Im Projektordner im Terminal:

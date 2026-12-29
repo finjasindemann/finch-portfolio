@@ -25,6 +25,9 @@
 
   // ---------- Texte einsetzen ----------
   const $ = (id) => document.getElementById(id);
+  const leeren = (el) => { if (el) while (el.firstChild) el.removeChild(el.firstChild); };   // auch für ältere iPhones
+  const text = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  const klick = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
   $("stadt").textContent = SEITE.stadt || "";
   $("ueber-text").textContent = SEITE.ueber || "";
   $("jahr").textContent = SEITE.jahr || String(new Date().getFullYear());
@@ -112,7 +115,7 @@
       btn.addEventListener("click", () => projektOeffnen(pi));
       // Nur eine echte Maus bremst die Collage. Auf dem Handy blieb das „Bremsen“ nach einem
       // Antippen sonst hängen, und die Kacheln standen fast still.
-      btn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hover = true; });
+      btn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; if (window.finchVorbereiten) window.finchVorbereiten(pi); } });
       btn.addEventListener("pointerleave", () => { hover = false; });
 
       kacheln.push({
@@ -222,6 +225,11 @@
   window.addEventListener("resize", () => { groessen(); if (!$("projekt").hidden) videoGroesse(); });
   document.addEventListener("visibilitychange", videosSteuern);
 
+  // Startseite sofort starten – auch falls weiter unten etwas schiefgeht, bewegt sich die Collage
+  groessen();
+  videosSteuern();
+  requestAnimationFrame(schritt);
+
   // ---------- Projektansicht ----------
   let video = $("video");
   const spulen = $("spulen");
@@ -260,9 +268,9 @@
   })();
 
   function listeZeigen() {
-    listeEl.replaceChildren();
-    const mobil = $("mn-liste");
-    mobil.replaceChildren();
+    leeren(listeEl);
+    const mobil = $("mn-liste") || document.createElement("div");
+    leeren(mobil);
     PROJEKTE.forEach((p, i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -277,18 +285,20 @@
       listeEl.appendChild(b);
       // dieselbe Zeile für die ausklappbare Liste auf dem Handy
       const m = b.cloneNode(true);
-      m.addEventListener("click", () => { mobilListe(false); projektZeigen(i); $("projekt").scrollTo(0, 0); });
+      m.addEventListener("click", () => { mobilListe(false); projektZeigen(i); $("projekt").scrollTop = 0; });
       mobil.appendChild(m);
     });
   }
   function mobilListe(auf) {
-    $("mn-liste").hidden = !auf;
-    $("mn-alle").setAttribute("aria-expanded", auf ? "true" : "false");
-    $("mn-alle").classList.toggle("offen", auf);
+    const liste = $("mn-liste"), alle = $("mn-alle");
+    if (!liste || !alle) return;
+    liste.hidden = !auf;
+    alle.setAttribute("aria-expanded", auf ? "true" : "false");
+    alle.classList.toggle("offen", auf);
   }
-  $("mn-alle").addEventListener("click", () => mobilListe($("mn-liste").hidden));
-  $("mn-zurueck").addEventListener("click", () => { mobilListe(false); projektZeigen(aktuell - 1); $("projekt").scrollTo(0, 0); });
-  $("mn-weiter").addEventListener("click", () => { mobilListe(false); projektZeigen(aktuell + 1); $("projekt").scrollTo(0, 0); });
+  klick("mn-alle", () => mobilListe($("mn-liste").hidden));
+  klick("mn-zurueck", () => { mobilListe(false); projektZeigen(aktuell - 1); $("projekt").scrollTop = 0; });
+  klick("mn-weiter", () => { mobilListe(false); projektZeigen(aktuell + 1); $("projekt").scrollTop = 0; });
   const blaettern = (schritt) => projektZeigen(aktuell + schritt);
 
   function zeitText(s) {
@@ -311,9 +321,9 @@
     aktuell = (i + PROJEKTE.length) % PROJEKTE.length;
     const p = PROJEKTE[aktuell];
     $("p-nummer").textContent = zwei(aktuell + 1);
-    $("mn-nr").textContent = zwei(aktuell + 1);
-    $("mn-titel").textContent = p.titel;
-    $("mn-art").textContent = p.art || "";
+    text("mn-nr", zwei(aktuell + 1));
+    text("mn-titel", p.titel);
+    text("mn-art", p.art || "");
     $("p-titel").textContent = p.titel;
     $("p-meta").textContent = meta(p);
     $("p-text").textContent = p.text || "";
@@ -326,7 +336,7 @@
     if (fotos) {
       video.pause(); video.removeAttribute("src"); video.load(); video.style.opacity = "0";
       const raster = $("foto-raster");
-      raster.replaceChildren();
+      leeren(raster);
       for (const f of p.fotos) {
         const img = document.createElement("img");
         img.src = mediaPfad(p, f.datei || f);
@@ -341,6 +351,8 @@
       requestAnimationFrame(videoGroesse);
       vonHandPausiert = false;
       neuesVideo(mediaPfad(p, "video.mp4"));
+      const jetzt = aktuell;
+      setTimeout(() => { if (aktuell === jetzt) { vorbereiten(jetzt + 1); vorbereiten(jetzt - 1); } }, 1200);
     }
     fortschritt(); playText();
   }
@@ -373,16 +385,43 @@
     v.addEventListener("pause", () => { if (v === video) playText(); });
     v.addEventListener("click", () => playPause());
   }
-  function neuesVideo(src) {
-    const alt = video;
+  // Vorrat an schon vorgeladenen Projektvideos: Beim Drüberfahren über eine Kachel und für das
+  // nächste/vorherige Projekt lädt der Browser das Video schon vorher, damit es sofort startet.
+  const vorrat = new Map();
+  const lager = document.createElement("div");
+  lager.hidden = true;
+  document.body.appendChild(lager);
+  function machVideo(src) {
     const v = document.createElement("video");
-    v.id = "video";
     v.playsInline = true; v.loop = true; v.preload = "auto";
     v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
-    v.muted = !tonAn;
-    if (!tonAn) v.setAttribute("muted", "");
-    v.style.opacity = "0";
+    v.muted = true; v.setAttribute("muted", "");
     videoBinden(v);
+    v.src = src;
+    return v;
+  }
+  function vorbereiten(i) {
+    const p = PROJEKTE[(i + PROJEKTE.length) % PROJEKTE.length];
+    if (!p || (Array.isArray(p.fotos) && p.fotos.length)) return;
+    const src = mediaPfad(p, "video.mp4");
+    if (vorrat.has(src) || (video && video.getAttribute("src") === src)) return;
+    const v = machVideo(src);
+    lager.appendChild(v);
+    vorrat.set(src, v);
+    while (vorrat.size > 4) {           // höchstens 4 Videos im Voraus, der älteste fliegt raus
+      const [altSrc, alt] = vorrat.entries().next().value;
+      vorrat.delete(altSrc); alt.removeAttribute("src"); alt.load(); alt.remove();
+    }
+  }
+  function neuesVideo(src) {
+    const alt = video;
+    let v = vorrat.get(src);
+    if (v) vorrat.delete(src); else v = machVideo(src);
+    v.id = "video";
+    v.muted = !tonAn;
+    if (tonAn) v.removeAttribute("muted");
+    v.currentTime = 0;
+    v.style.opacity = "0";
     let gezeigt = false;
     const zeigen = () => {
       if (gezeigt || v !== video) return;
@@ -398,14 +437,19 @@
     v.addEventListener("playing", zeigen);
     v.addEventListener("pause", () => { if (v.readyState >= 2) zeigen(); });
     if ("requestVideoFrameCallback" in v) v.requestVideoFrameCallback(zeigen);
-    alt.pause(); alt.removeAttribute("src"); alt.load();
+    // das bisherige Video kommt zurück in den Vorrat (für „Zurück“), statt neu geladen zu werden
+    alt.pause();
     alt.replaceWith(v);
+    const altSrc = alt.getAttribute("src");
+    if (altSrc) { alt.id = ""; alt.style.opacity = "0"; alt.muted = true; lager.appendChild(alt); vorrat.set(altSrc, alt); }
     video = v;
-    v.src = src;
     const pr = v.play();
     if (pr && pr.catch) pr.catch(() => { playText(); v.addEventListener("loadeddata", zeigen, { once: true }); });
+    if (v.readyState >= 3) zeigen();
   }
+
   videoBinden(video);
+  window.finchVorbereiten = vorbereiten;
   // Zeigt kurz die zwei Striche: beim Weiterspielen und wenn die Maus aufs Video kommt.
   // Danach verschwinden sie, damit sie die Arbeit nicht verdecken.
   let symbolZeit = 0;
@@ -465,8 +509,4 @@
     else if (e.key === "ArrowLeft" && tag !== "INPUT") { blaettern(-1); }
   });
 
-  // ---------- Start ----------
-  groessen();
-  videosSteuern();
-  requestAnimationFrame(schritt);
 })();
