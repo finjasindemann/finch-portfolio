@@ -134,15 +134,24 @@
   const offen = () => projektOffen() || ueberOffen();
   const mod = (n, m) => ((n % m) + m) % m;
 
+  const istHandy = () => window.matchMedia("(max-width: 800px)").matches;
+
   function groessen() {
     vw = window.innerWidth; vh = window.innerHeight;
-    pad = Math.max(vw * 0.26, 260);
-    TW = vw + pad * 2; TH = vh + pad * 2;
+    // Auf dem Handy sind die Kacheln im Verhältnis zur Bildschirmbreite deutlich größer,
+    // sonst wären sie winzig und das Feld wirkte leer.
+    const faktor = istHandy() ? 2.3 : 1;
+    let groesste = 0;
     for (const k of kacheln) {
-      k.w = Math.max(k.wf * vw, 90);
+      k.w = Math.min(Math.max(k.wf * vw * faktor, istHandy() ? 120 : 90), vw * 0.72);
       k.el.style.width = k.w.toFixed(0) + "px";
       k.h = k.el.offsetHeight;
+      groesste = Math.max(groesste, k.w, k.h);
     }
+    // Der unsichtbare Rand, in dem die Kacheln „umlaufen“, ist nur so groß wie nötig:
+    // so sind auf kleinen Bildschirmen mehr Kacheln gleichzeitig zu sehen.
+    pad = istHandy() ? groesste + 20 : Math.max(vw * 0.26, 260);
+    TW = vw + pad * 2; TH = vh + pad * 2;
     platzieren();
   }
 
@@ -212,12 +221,15 @@
   // unten links ausgerichtet. (Verhindert, dass das Video beim Wechseln kurz klein erscheint.)
   function videoGroesse() {
     const flaeche = $("video-flaeche"), box = $("video-box");
-    const W = flaeche.clientWidth, H = flaeche.clientHeight;
+    const handy = istHandy();
+    // Handy: volle Breite, höchstens 70 % der Bildschirmhöhe, die Fläche passt sich dem Video an
+    const W = flaeche.clientWidth, H = handy ? Math.round(window.innerHeight * 0.7) : flaeche.clientHeight;
     if (!W || !H) return;
     let w = W, h = W / aktuellesFormat;
     if (h > H) { h = H; w = H * aktuellesFormat; }
     box.style.width = Math.floor(w) + "px";
     box.style.height = Math.floor(h) + "px";
+    flaeche.style.height = handy ? Math.floor(h) + "px" : "";
   }
 
   const listeEl = $("liste");

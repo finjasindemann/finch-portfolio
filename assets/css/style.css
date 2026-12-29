@@ -196,8 +196,20 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Handy */
 @media (max-width: 800px) {
-  .projekt-raster { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
-  .medien { height: 62vh; }
+  /* Projektansicht: Video oben in voller Breite, darunter Titel und Text, dann die Liste */
+  .projekt-kopf { position: sticky; top: 0; z-index: 5; background: var(--hintergrund); padding: 12px 16px; }
+  .projekt-raster { grid-template-columns: minmax(0, 1fr); row-gap: 28px; padding: 0 16px 32px; }
+  .medien { height: auto; min-height: 0; }
+  .video-flaeche { position: relative; inset: auto; justify-content: center; align-items: flex-start; }
+  .foto-raster { position: static; }
+  .foto-raster img { height: auto; width: 100%; }
+  .info { gap: 36px; }
+  .beschreibung { order: -1; max-width: none; }
+  .p-titel { font-size: 20px; }
+  .p-text { font-size: 15px; }
+  .blaettern { padding: 16px 0 8px; font-size: 15px; }
+  .blaettern .link-btn { min-height: 44px; }
+  .liste-eintrag { min-height: 44px; font-size: 14px; }
   .steuerung { opacity: 1; }
   .symbol svg { width: 52px; height: 52px; }
   .kachel-meta { display: none; }
