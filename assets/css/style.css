@@ -214,17 +214,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .info .liste { display: none; }
   .info { justify-content: flex-start; gap: 0; }
   .projekt-raster { padding-top: 16px; align-content: start; }
-  .projekt-kopf { flex-wrap: wrap; row-gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--linie); }
-  .mobil-navi { display: flex; flex-direction: column; flex-basis: 100%; gap: 4px; }
-  .mn-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
-  .mn-pfeil { min-height: 44px; font-size: 20px; }
-  .mn-pfeil:last-child { text-align: right; }
-  .mn-aktuell { text-align: center; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mn-titel { font-weight: 700; }
-  .mn-alle { align-self: center; min-height: 36px; font-size: 13px; opacity: 0.7; }
+  .projekt-kopf { flex-wrap: wrap; row-gap: 10px; padding-bottom: 6px; }
+  .mobil-navi { display: flex; flex-direction: column; align-items: flex-start; flex-basis: 100%; gap: 2px; }
+  /* aktuelles Projekt links: Nummer + Titel, darunter die Art bündig mit dem Titel; Pfeile rechts */
+  .mn-zeile { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; }
+  .mn-aktuell { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; font-size: 15px; font-weight: 500; line-height: 1.3; min-width: 0; padding-top: 10px; }
+  .mn-titel { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mn-art { grid-column: 2; font-size: 13px; }
+  .mn-pfeile { display: flex; flex: none; }
+  .mn-pfeil { min-width: 44px; min-height: 44px; font-size: 20px; }
+  .mn-alle { min-height: 36px; font-size: 13px; opacity: 0.7; text-align: left; }
   .mn-dreieck { display: inline-block; transition: transform .2s; }
   .mn-alle.offen .mn-dreieck { transform: rotate(180deg); }
-  .mn-liste { max-height: 60vh; overflow-y: auto; border-top: 1px solid var(--linie); }
+  .mn-liste { align-self: stretch; max-height: 60vh; overflow-y: auto; border-top: 1px solid var(--linie); }
   .mn-liste .liste-eintrag { min-height: 44px; font-size: 14px; }
   .blaettern .link-btn { min-height: 44px; }
   .liste-eintrag { min-height: 44px; font-size: 14px; }

@@ -41,9 +41,11 @@
       <!-- nur auf dem Handy: aktuelles Projekt, Blättern und ausklappbare Projektliste -->
       <div class="mobil-navi">
         <div class="mn-zeile">
-          <button class="link-btn mn-pfeil" type="button" id="mn-zurueck" aria-label="Vorheriges Projekt">←</button>
-          <div class="mn-aktuell"><span class="akzent" id="mn-nr"></span> <span class="mn-titel" id="mn-titel"></span> <span class="leise" id="mn-art"></span></div>
-          <button class="link-btn mn-pfeil" type="button" id="mn-weiter" aria-label="Nächstes Projekt">→</button>
+          <div class="mn-aktuell"><span class="akzent mn-nr" id="mn-nr"></span><span class="mn-titel" id="mn-titel"></span><span class="mn-art leise" id="mn-art"></span></div>
+          <div class="mn-pfeile">
+            <button class="link-btn mn-pfeil" type="button" id="mn-zurueck" aria-label="Vorheriges Projekt">←</button>
+            <button class="link-btn mn-pfeil" type="button" id="mn-weiter" aria-label="Nächstes Projekt">→</button>
+          </div>
         </div>
         <button class="link-btn mn-alle" type="button" id="mn-alle" aria-expanded="false" aria-controls="mn-liste">Alle Projekte <span class="mn-dreieck" aria-hidden="true">▾</span></button>
         <div class="mn-liste" id="mn-liste" hidden></div>
