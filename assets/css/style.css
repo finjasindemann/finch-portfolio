@@ -215,11 +215,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* Scrollbalken ausblenden (Scrollen funktioniert weiterhin) */
   .ebene, .mn-liste, .foto-raster { scrollbar-width: none; }
   .ebene::-webkit-scrollbar, .mn-liste::-webkit-scrollbar, .foto-raster::-webkit-scrollbar { display: none; }
-  /* Über/Kontakt: Wortmarke ausblenden, „Über“ auf Höhe von „Schließen“, Text rechtsbündig */
+  /* Über/Kontakt: Wortmarke ausblenden, keine Überschriften,
+     Text linksbündig ab dem zweiten Viertel der Bildschirmbreite */
   .ueber-offen .wortmarke { opacity: 0; pointer-events: none; }
-  .ueber { padding-top: 18px; }
-  .ueber-block h2 { line-height: 24px; }
-  .ueber-text, .kontakt { text-align: right; justify-content: flex-end; }
+  .ueber { padding: 72px 16px 40px 25vw; gap: 40px; }
+  .ueber-block h2 { display: none; }
+  .ueber-text { flex-basis: 100%; font-size: clamp(22px, 6.4vw, 30px); }
+  .kontakt { flex-basis: 100%; flex-direction: column; gap: 10px; }
   .info .liste { display: none; }
   .info { justify-content: flex-start; gap: 0; }
   .projekt-raster { padding-top: 16px; align-content: start; }
