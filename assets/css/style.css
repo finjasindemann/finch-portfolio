@@ -158,6 +158,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .foto-raster[hidden] { display: none; }
 .foto-raster img { height: clamp(160px, 30vh, 340px); width: auto; display: block; }
 
+/* Projekt-Navigation fürs Handy (am Laptop ausgeblendet) */
+.mobil-navi { display: none; }
+
 /* Infospalte */
 .info { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-width: 0; }
 .liste { display: flex; flex-direction: column; border-top: 1px solid var(--linie); }
@@ -207,9 +210,22 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .beschreibung { order: -1; max-width: none; }
   .p-titel { font-size: 20px; }
   .p-text { font-size: 15px; }
-  .blaettern { order: -1; padding: 0 0 8px; font-size: 15px; }
-  .liste { border-top: 0; }
-  #liste { border-top: 1px solid var(--linie); }
+  /* Projektliste unten ausblenden – sie steckt oben im Ausklapp-Menü */
+  .info .liste { display: none; }
+  .info { justify-content: flex-start; gap: 0; }
+  .projekt-raster { padding-top: 16px; align-content: start; }
+  .projekt-kopf { flex-wrap: wrap; row-gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--linie); }
+  .mobil-navi { display: flex; flex-direction: column; flex-basis: 100%; gap: 4px; }
+  .mn-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+  .mn-pfeil { min-height: 44px; font-size: 20px; }
+  .mn-pfeil:last-child { text-align: right; }
+  .mn-aktuell { text-align: center; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mn-titel { font-weight: 700; }
+  .mn-alle { align-self: center; min-height: 36px; font-size: 13px; opacity: 0.7; }
+  .mn-dreieck { display: inline-block; transition: transform .2s; }
+  .mn-alle.offen .mn-dreieck { transform: rotate(180deg); }
+  .mn-liste { max-height: 60vh; overflow-y: auto; border-top: 1px solid var(--linie); }
+  .mn-liste .liste-eintrag { min-height: 44px; font-size: 14px; }
   .blaettern .link-btn { min-height: 44px; }
   .liste-eintrag { min-height: 44px; font-size: 14px; }
   .steuerung { opacity: 1; }

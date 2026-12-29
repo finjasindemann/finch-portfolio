@@ -261,6 +261,8 @@
 
   function listeZeigen() {
     listeEl.replaceChildren();
+    const mobil = $("mn-liste");
+    mobil.replaceChildren();
     PROJEKTE.forEach((p, i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -273,8 +275,20 @@
       b.append(nr, ti, ar);
       b.addEventListener("click", () => projektZeigen(i));
       listeEl.appendChild(b);
+      // dieselbe Zeile für die ausklappbare Liste auf dem Handy
+      const m = b.cloneNode(true);
+      m.addEventListener("click", () => { mobilListe(false); projektZeigen(i); $("projekt").scrollTo(0, 0); });
+      mobil.appendChild(m);
     });
   }
+  function mobilListe(auf) {
+    $("mn-liste").hidden = !auf;
+    $("mn-alle").setAttribute("aria-expanded", auf ? "true" : "false");
+    $("mn-alle").classList.toggle("offen", auf);
+  }
+  $("mn-alle").addEventListener("click", () => mobilListe($("mn-liste").hidden));
+  $("mn-zurueck").addEventListener("click", () => { mobilListe(false); projektZeigen(aktuell - 1); $("projekt").scrollTo(0, 0); });
+  $("mn-weiter").addEventListener("click", () => { mobilListe(false); projektZeigen(aktuell + 1); $("projekt").scrollTo(0, 0); });
   const blaettern = (schritt) => projektZeigen(aktuell + schritt);
 
   function zeitText(s) {
@@ -297,6 +311,9 @@
     aktuell = (i + PROJEKTE.length) % PROJEKTE.length;
     const p = PROJEKTE[aktuell];
     $("p-nummer").textContent = zwei(aktuell + 1);
+    $("mn-nr").textContent = zwei(aktuell + 1);
+    $("mn-titel").textContent = p.titel;
+    $("mn-art").textContent = p.art || "";
     $("p-titel").textContent = p.titel;
     $("p-meta").textContent = meta(p);
     $("p-text").textContent = p.text || "";
