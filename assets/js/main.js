@@ -110,10 +110,10 @@
       feld.appendChild(el);
 
       btn.addEventListener("click", () => projektOeffnen(pi));
-      btn.addEventListener("mouseenter", () => { hover = true; });
-      btn.addEventListener("mouseleave", () => { hover = false; });
-      btn.addEventListener("focus", () => { hover = true; });
-      btn.addEventListener("blur", () => { hover = false; });
+      // Nur eine echte Maus bremst die Collage. Auf dem Handy blieb das „Bremsen“ nach einem
+      // Antippen sonst hängen, und die Kacheln standen fast still.
+      btn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hover = true; });
+      btn.addEventListener("pointerleave", () => { hover = false; });
 
       kacheln.push({
         el, video: v, wf,
@@ -187,7 +187,7 @@
     zuletzt = t;
     dtGlatt += (roh - dtGlatt) * 0.12;   // gleicht unregelmäßige Bildwechsel aus → ruhigere Bewegung
     const dt = dtGlatt;
-    const ziel = projektOffen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0 : EINSTELLUNGEN.tempo) * 55;
+    const ziel = projektOffen() ? 0 : (hover ? 0.15 : 1) * (reduziert ? 0.4 : 1) * EINSTELLUNGEN.tempo * 55;
     tempo += (ziel - tempo) * Math.min(1, dt * 1.8);
     if (Math.abs(tempo) > 0.05) { offset += tempo * dt; platzieren(); }
     if (++bild % 12 === 0) videosSteuern();
@@ -209,6 +209,16 @@
     touchY = y;
   }, { passive: true });
   window.addEventListener("touchend", () => { touchY = null; }, { passive: true });
+  // Manche Handys (z. B. im Stromsparmodus) spielen Videos erst nach einer Berührung ab:
+  // bei jeder Berührung die sichtbaren Loops direkt anstoßen.
+  window.addEventListener("pointerdown", () => {
+    if (projektOffen()) return;
+    for (const k of kacheln) {
+      if (k.x < vw && k.x + k.w > 0 && k.y < vh && k.y + k.h > 0 && k.video.paused) {
+        const pr = k.video.play(); if (pr && pr.catch) pr.catch(() => {});
+      }
+    }
+  }, { passive: true });
   window.addEventListener("resize", () => { groessen(); if (!$("projekt").hidden) videoGroesse(); });
   document.addEventListener("visibilitychange", videosSteuern);
 
@@ -330,6 +340,7 @@
   }
   function ebeneSchliessen() {
     if (!$("projekt").hidden) { video.pause(); $("projekt").hidden = true; }
+    hover = false;
     $("ueber").hidden = true;
     document.body.classList.remove("ueber-offen");
     if (letzterFokus && letzterFokus.focus) letzterFokus.focus();
