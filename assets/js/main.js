@@ -140,10 +140,10 @@
     vw = window.innerWidth; vh = window.innerHeight;
     // Auf dem Handy sind die Kacheln im Verhältnis zur Bildschirmbreite deutlich größer,
     // sonst wären sie winzig und das Feld wirkte leer.
-    const faktor = istHandy() ? 2.3 : 1;
+    const faktor = istHandy() ? 3 : 1;
     let groesste = 0;
     for (const k of kacheln) {
-      k.w = Math.min(Math.max(k.wf * vw * faktor, istHandy() ? 120 : 90), vw * 0.72);
+      k.w = Math.min(Math.max(k.wf * vw * faktor, istHandy() ? 150 : 90), vw * 0.8);
       k.el.style.width = k.w.toFixed(0) + "px";
       k.h = k.el.offsetHeight;
       groesste = Math.max(groesste, k.w, k.h);
