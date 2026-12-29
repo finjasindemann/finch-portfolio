@@ -43,6 +43,9 @@ if [ -n "$START2" ]; then
     -movflags +faststart "$ZIEL/loop-2.mp4"
 fi
 
+echo "→ erstes-bild.jpg"
+ffmpeg -v error -y -ss 0 -i "$ZIEL/video.mp4" -frames:v 1 -vf "scale='if(gt(iw,ih),1280,720)':-2" -q:v 4 "$ZIEL/erstes-bild.jpg"
+
 echo "→ poster.jpg"
 ffmpeg -v error -y -ss "$START" -i "$QUELLE" -frames:v 1 -vf "scale=1280:-2" -q:v 4 "$ZIEL/poster.jpg"
 

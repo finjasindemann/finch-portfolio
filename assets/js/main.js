@@ -95,7 +95,11 @@
       if (loopDatei !== "loop.mp4") v.addEventListener("error", () => { v.src = mediaPfad(p, "loop.mp4"); }, { once: true });
       // nicht alle Loops vom ersten Bild an starten
       const start = startZufall();
-      v.addEventListener("loadedmetadata", () => { if (v.duration) v.currentTime = start * v.duration; }, { once: true });
+      // iPhones ignorieren das Springen manchmal, solange das Video noch nicht läuft –
+      // deshalb beim ersten Abspielen nochmal prüfen
+      const versetzen = () => { if (v.duration && v.currentTime < 0.3) { try { v.currentTime = start * v.duration; } catch (e) {} } };
+      v.addEventListener("loadedmetadata", versetzen, { once: true });
+      v.addEventListener("playing", versetzen, { once: true });
       v.setAttribute("aria-hidden", "true");
       medium.appendChild(v);
 
@@ -119,7 +123,7 @@
       btn.addEventListener("pointerleave", () => { hover = false; });
 
       kacheln.push({
-        el, video: v, wf,
+        el, video: v, wf, pi, aktiv: true,
         fx: (c + 0.1 + rnd() * 0.8) / cols,
         fy: (((rw + 0.1 + rnd() * 0.8 + (c % 2) * 0.5) / rows) % 1),
         sp: 0.75 + wf * 2.2 + rnd() * 0.15,
@@ -163,6 +167,28 @@
       k.x = mod(k.fx * TW + offset * k.sp * 0.82, TW) - pad;
       k.y = mod(k.fy * TH + offset * k.sp * 0.57, TH) - pad;
       k.el.style.transform = "translate3d(" + k.x.toFixed(2) + "px," + k.y.toFixed(2) + "px,0)";
+    }
+    if (istHandy()) keineDoppelten();
+  }
+
+  // Handy: dasselbe Projekt nie zweimal gleichzeitig im Bild. Kommt die zweite Kachel ins Bild,
+  // während die erste noch zu sehen ist, bleibt sie unsichtbar, bis die erste verschwunden ist.
+  const imBild = (k) => k.x < vw && k.x + k.w > 0 && k.y < vh && k.y + k.h > 0;
+  function keineDoppelten() {
+    const gesehen = {};
+    // zuerst die Kacheln, die schon sichtbar waren – die behalten ihren Platz
+    const reihe = kacheln.slice().sort((a, b) => (b.aktiv && imBild(b)) - (a.aktiv && imBild(a)));
+    for (const k of reihe) {
+      let an = true;
+      if (imBild(k)) {
+        // eine ausgeblendete Kachel bleibt aus, bis sie das Bild verlassen hat (kein Aufploppen mitten im Bild)
+        if (!k.aktiv || gesehen[k.pi]) an = false; else gesehen[k.pi] = true;
+      }
+      if (an !== k.aktiv) {
+        k.aktiv = an;
+        k.el.style.opacity = an ? "" : "0";
+        k.el.style.pointerEvents = an ? "" : "none";
+      }
     }
   }
 
@@ -350,6 +376,8 @@
       videoGroesse();
       requestAnimationFrame(videoGroesse);
       vonHandPausiert = false;
+      // erstes Bild des Videos als Standbild, bis das Video läuft – statt einer leeren grauen Fläche
+      $("video-box").style.backgroundImage = 'url("' + mediaPfad(p, "erstes-bild.jpg") + '")';
       neuesVideo(mediaPfad(p, "video.mp4"));
       const jetzt = aktuell;
       setTimeout(() => { if (aktuell === jetzt) { vorbereiten(jetzt + 1); vorbereiten(jetzt - 1); } }, 1200);
@@ -404,6 +432,7 @@
     const p = PROJEKTE[(i + PROJEKTE.length) % PROJEKTE.length];
     if (!p || (Array.isArray(p.fotos) && p.fotos.length)) return;
     const src = mediaPfad(p, "video.mp4");
+    new Image().src = mediaPfad(p, "erstes-bild.jpg");   // Standbild schon mal laden
     if (vorrat.has(src) || (video && video.getAttribute("src") === src)) return;
     const v = machVideo(src);
     lager.appendChild(v);
@@ -450,6 +479,11 @@
 
   videoBinden(video);
   window.finchVorbereiten = vorbereiten;
+  // Standbilder aller Projekte kurz nach dem Start im Hintergrund laden (zusammen unter 1 MB),
+  // damit beim Öffnen eines Projekts nie eine leere Fläche zu sehen ist
+  setTimeout(() => {
+    PROJEKTE.forEach((p) => { if (!(Array.isArray(p.fotos) && p.fotos.length)) new Image().src = mediaPfad(p, "erstes-bild.jpg"); });
+  }, 2500);
   // Zeigt kurz die zwei Striche: beim Weiterspielen und wenn die Maus aufs Video kommt.
   // Danach verschwinden sie, damit sie die Arbeit nicht verdecken.
   let symbolZeit = 0;
