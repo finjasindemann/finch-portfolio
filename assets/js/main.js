@@ -204,7 +204,7 @@
   document.addEventListener("visibilitychange", videosSteuern);
 
   // ---------- Projektansicht ----------
-  const video = $("video");
+  let video = $("video");
   const spulen = $("spulen");
   let aktuell = -1, tonAn = false, vonHandPausiert = false, letzterFokus = null, aktuellesFormat = 16 / 9;
 
@@ -285,7 +285,7 @@
     $("foto-raster").hidden = !fotos;
 
     if (fotos) {
-      video.pause(); video.removeAttribute("src"); video.load();
+      video.pause(); video.removeAttribute("src"); video.load(); video.style.opacity = "0";
       const raster = $("foto-raster");
       raster.replaceChildren();
       for (const f of p.fotos) {
@@ -301,10 +301,7 @@
       videoGroesse();
       requestAnimationFrame(videoGroesse);
       vonHandPausiert = false;
-      video.poster = mediaPfad(p, "poster.jpg");
-      video.src = mediaPfad(p, "video.mp4");
-      video.muted = !tonAn;
-      const pr = video.play(); if (pr && pr.catch) pr.catch(() => playText());
+      neuesVideo(mediaPfad(p, "video.mp4"));
     }
     fortschritt(); playText();
   }
@@ -327,11 +324,48 @@
     videosSteuern();
   }
 
-  video.addEventListener("loadeddata", () => { videoGroesse(); $("video-box").classList.remove("laedt"); });
-  video.addEventListener("timeupdate", fortschritt);
-  video.addEventListener("loadedmetadata", fortschritt);
-  video.addEventListener("play", playText);
-  video.addEventListener("pause", playText);
+  // Für jedes Projekt ein frisches Video-Element: es bleibt unsichtbar, bis es wirklich
+  // in voller Größe abspielt. So sieht man nie ein kleines oder halb geladenes Video.
+  function videoBinden(v) {
+    v.addEventListener("timeupdate", () => { if (v === video) fortschritt(); });
+    v.addEventListener("loadedmetadata", () => { if (v === video) fortschritt(); });
+    v.addEventListener("play", () => { if (v === video) playText(); });
+    v.addEventListener("pause", () => { if (v === video) playText(); });
+    v.addEventListener("click", () => playPause());
+  }
+  function neuesVideo(src) {
+    const alt = video;
+    const v = document.createElement("video");
+    v.id = "video";
+    v.playsInline = true; v.loop = true; v.preload = "auto";
+    v.setAttribute("playsinline", ""); v.setAttribute("loop", "");
+    v.muted = !tonAn;
+    if (!tonAn) v.setAttribute("muted", "");
+    v.style.opacity = "0";
+    videoBinden(v);
+    let gezeigt = false;
+    const zeigen = () => {
+      if (gezeigt || v !== video) return;
+      gezeigt = true;
+      videoGroesse();
+      // zwei Bilder warten, damit der Browser das Video fertig in voller Größe gezeichnet hat
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (v !== video) return;
+        v.style.opacity = "1";
+        $("video-box").classList.remove("laedt");
+      }));
+    };
+    v.addEventListener("playing", zeigen);
+    v.addEventListener("pause", () => { if (v.readyState >= 2) zeigen(); });
+    if ("requestVideoFrameCallback" in v) v.requestVideoFrameCallback(zeigen);
+    alt.pause(); alt.removeAttribute("src"); alt.load();
+    alt.replaceWith(v);
+    video = v;
+    v.src = src;
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(() => { playText(); v.addEventListener("loadeddata", zeigen, { once: true }); });
+  }
+  videoBinden(video);
   // Zeigt kurz die zwei Striche: beim Weiterspielen und wenn die Maus aufs Video kommt.
   // Danach verschwinden sie, damit sie die Arbeit nicht verdecken.
   let symbolZeit = 0;
@@ -346,7 +380,6 @@
   }
   $("btn-play").addEventListener("click", playPause);
   $("video-box").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") symbolKurzZeigen(); });
-  video.addEventListener("click", playPause);
   $("btn-ton").addEventListener("click", () => {
     tonAn = !tonAn;
     video.muted = !tonAn;
