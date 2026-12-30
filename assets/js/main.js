@@ -325,6 +325,33 @@
   klick("mn-alle", () => mobilListe($("mn-liste").hidden));
   klick("mn-zurueck", () => { mobilListe(false); projektZeigen(aktuell - 1); $("projekt").scrollTop = 0; });
   klick("mn-weiter", () => { mobilListe(false); projektZeigen(aktuell + 1); $("projekt").scrollTop = 0; });
+
+  // Handy: in der Projektansicht nach links/rechts wischen = nächstes/vorheriges Projekt.
+  // Nicht beim Spulen, in der Fotoreihe oder in der aufgeklappten Projektliste.
+  (function wischen() {
+    const ebene = $("projekt");
+    if (!ebene) return;
+    let sx = null, sy = 0, st = 0;
+    ebene.addEventListener("touchstart", (e) => {
+      if (!istHandy() || e.touches.length !== 1 || e.target.closest("#spulen, #foto-raster, #mn-liste, input")) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    ebene.addEventListener("touchend", (e) => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      sx = null;
+      if (Date.now() - st > 800 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const r = dx < 0 ? 1 : -1;   // nach links wischen = weiter
+      mobilListe(false);
+      projektZeigen(aktuell + r);
+      ebene.scrollTop = 0;
+      const raster = ebene.querySelector(".projekt-raster");
+      if (raster && raster.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        raster.animate([{ transform: "translateX(" + (r * 40) + "px)", opacity: 0.3 }, { transform: "none", opacity: 1 }],
+          { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" });
+      }
+    }, { passive: true });
+  })();
   const blaettern = (schritt) => projektZeigen(aktuell + schritt);
 
   function zeitText(s) {
