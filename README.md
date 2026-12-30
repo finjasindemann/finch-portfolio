@@ -103,3 +103,9 @@ Dann im Browser `http://localhost:8000` öffnen. (Benötigt Node.js. `python3 -m
 ## Noch offen
 
 - [ ] Datenschutz: Hosting-Anbieter eintragen (`datenschutz.html`)
+
+## Links zu einzelnen Projekten
+
+Jedes Projekt hat eine eigene Adresse, z. B. `https://finjasindemann.com/#zehrstrasse`.
+Der Name ist der Ordnername ohne Nummer (`01-zehrstrasse` → `zehrstrasse`).
+`#ueber` öffnet Über & Kontakt.

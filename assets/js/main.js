@@ -257,6 +257,16 @@
   requestAnimationFrame(schritt);
 
   // ---------- Projektansicht ----------
+  const SEITENTITEL = document.title;
+  const kurzname = (p) => String(p.ordner || "").toLowerCase().replace(/^\d+[-_]?/, "");
+  // Adresse in der Browserleiste anpassen, ohne neue Einträge im Verlauf anzulegen
+  function adresse(hash, titel) {
+    const ziel = location.pathname + location.search + hash;
+    if (ziel !== location.pathname + location.search + location.hash) {
+      try { history.replaceState(null, "", ziel); } catch (e) {}
+    }
+    document.title = titel ? titel + " – finch." : SEITENTITEL;
+  }
   let video = $("video");
   const spulen = $("spulen");
   let aktuell = -1, tonAn = false, vonHandPausiert = false, letzterFokus = null, aktuellesFormat = 16 / 9;
@@ -373,6 +383,7 @@
   function projektZeigen(i) {
     aktuell = (i + PROJEKTE.length) % PROJEKTE.length;
     const p = PROJEKTE[aktuell];
+    adresse("#" + kurzname(p), p.titel);
     $("p-nummer").textContent = zwei(aktuell + 1);
     text("mn-nr", zwei(aktuell + 1));
     text("mn-titel", p.titel);
@@ -423,6 +434,7 @@
     $("projekt").querySelector("[data-schliessen]").focus();
   }
   function ebeneSchliessen() {
+    adresse("", "");
     if (!$("projekt").hidden) { video.pause(); $("projekt").hidden = true; }
     hover = false;
     $("ueber").hidden = true;
@@ -540,13 +552,31 @@
   $("btn-weiter").addEventListener("click", () => blaettern(1));
 
   // ---------- Über & Kontakt ----------
-  document.querySelectorAll("[data-oeffne='ueber']").forEach((b) => b.addEventListener("click", () => {
-    letzterFokus = document.activeElement;
+  function ueberOeffnen() {
+    adresse("#ueber", "Über & Kontakt");
     $("ueber").hidden = false;
     document.body.classList.add("ueber-offen");
     videosSteuern();
     $("ueber").querySelector("[data-schliessen]").focus();
+  }
+  document.querySelectorAll("[data-oeffne='ueber']").forEach((b) => b.addEventListener("click", () => {
+    letzterFokus = document.activeElement;
+    ueberOeffnen();
   }));
+
+  // ---------- Eigene Adresse für jedes Projekt ----------
+  // z. B. finjasindemann.com/#zehrstrasse öffnet direkt das Projekt, #ueber öffnet Über & Kontakt.
+  // Der Name kommt aus dem Ordnernamen ohne Nummer („01-zehrstrasse“ → „zehrstrasse“).
+  function projektAusAdresse() {
+    const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (!h) { if (offen()) ebeneSchliessen(); return; }
+    if (h === "ueber" || h === "kontakt") { if (!ueberOffen()) { if (projektOffen()) { video.pause(); $("projekt").hidden = true; } ueberOeffnen(); } return; }
+    const i = PROJEKTE.findIndex((p) => kurzname(p) === h || String(p.ordner || "").toLowerCase() === h);
+    if (i === -1) return;
+    if (projektOffen()) { if (i !== aktuell) projektZeigen(i); } else projektOeffnen(i);
+  }
+  window.addEventListener("hashchange", projektAusAdresse);
+  projektAusAdresse();
   document.querySelectorAll("[data-schliessen]").forEach((b) => b.addEventListener("click", ebeneSchliessen));
   // Klick neben den Text schließt Über/Kontakt
   $("ueber").addEventListener("click", (e) => { if (e.target === $("ueber")) ebeneSchliessen(); });
